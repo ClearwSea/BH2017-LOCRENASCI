@@ -54,7 +54,11 @@ def catalog_from_configured_runtime():
         rows.append(row)
     if not rows:
         raise ValueError('运行时没有可用的剧情关卡')
-    return {'stages': rows, 'sakura': deepcopy(openworld._CATALOG),
+    import server19_missions as missions
+    mission_graph = [dict(mission_id=r['mission_id'], stage_id=r['stage_id'],
+                          predecessor=r['predecessor'], min_level=r.get('min_level', 1))
+                     for r in missions.mission_catalog().values()]
+    return {'story_mission_graph': mission_graph, 'stages': rows, 'sakura': deepcopy(openworld._CATALOG),
             'abyss_floors': endless.CATALOG['floors']}
 
 
@@ -154,49 +158,89 @@ def _count_stars(account, saved, configs, chapter, difficulty):
     return total
 
 
-_STORY_MISSION_IDS = tuple(range(10001, 10031))
 _STORY_MISSION_POLICY = 'deployed24_scoped_story_manual_claim'
 
 
-def _sync_completed_story_missions(account, saved, configs):
-    """Close completed contiguous Chapter 1 normal story missions so UI gates unlock."""
-    prefix = []
-    for mission_id in _STORY_MISSION_IDS:
-        stage_id = mission_id + 100
-        if stage_id not in configs or saved.get(stage_id, {}).get('is_done') is not True:
-            break
-        prefix.append(mission_id)
-    if not prefix:
+def _sync_completed_story_missions(account, saved, configs, catalog, edited_ids=()):
+    """Close only edited completed stages in the configured mission graph."""
+    graph = catalog.get('story_mission_graph')
+    if graph is None:
+        # Compatibility with older minimal catalogs: only the audited base chain.
+        graph = [dict(mission_id=i, stage_id=i + 100, predecessor=i - 1 if i > 10001 else 0, min_level=1)
+                 for i in range(10001, 10031)]
+    if not isinstance(graph, list):
+        raise ValueError('主线任务目录格式错误')
+    entries = {}
+    for row in graph:
+        if not isinstance(row, dict) or any(type(row.get(k)) is not int for k in ('mission_id', 'stage_id', 'predecessor', 'min_level')):
+            raise ValueError('主线任务目录格式错误')
+        mid = row['mission_id']
+        if mid <= 0 or mid in entries or row['stage_id'] <= 0 or row['predecessor'] < 0:
+            raise ValueError('主线任务目录格式错误')
+        entries[mid] = row
+    if not any(row['stage_id'] in configs for row in entries.values()):
         return
     runtime = account.get('mission_runtime')
     if runtime is None:
-        rows = account.get('mission_data', {}).get('mission_list', [])
-        closed = sorted(row['mission_id'] for row in rows
-                        if isinstance(row, dict) and row.get('mission_id') in _STORY_MISSION_IDS
-                        and row.get('status') == 5)
-        runtime = {'schema': 1, 'source_policy': _STORY_MISSION_POLICY,
-                   'claimed_ids': closed, 'receipts': []}
+        data = account.get('mission_data', {})
+        rows = data.get('mission_list', []) if isinstance(data, dict) else []
+        closed = {r.get('mission_id') for r in rows if isinstance(r, dict) and r.get('status') == 5 and r.get('mission_id') in entries}
+        ordered = []
+        while closed:
+            eligible = [i for i in closed if not entries[i]['predecessor'] or entries[i]['predecessor'] in ordered]
+            if not eligible:
+                raise ValueError('已关闭主线任务缺少前置记录')
+            for i in sorted(eligible):
+                ordered.append(i)
+                closed.remove(i)
+        claimed = ordered
+    else:
+        if (not isinstance(runtime, dict) or runtime.get('schema') != 1 or
+                runtime.get('source_policy') != _STORY_MISSION_POLICY or
+                not isinstance(runtime.get('claimed_ids'), list) or not isinstance(runtime.get('receipts'), list)):
+            raise ValueError('主线任务记录格式错误')
+        claimed = list(runtime['claimed_ids'])
+        if any(type(i) is not int for i in claimed) or len(set(claimed)) != len(claimed):
+            raise ValueError('主线任务记录格式错误')
+        # A graph from a smaller runtime cannot safely change a larger save.
+        if any(i not in entries for i in claimed):
+            return
+        seen = set()
+        for i in claimed:
+            pre = entries[i]['predecessor']
+            if pre and pre not in seen:
+                raise ValueError('主线任务前置记录不完整')
+            seen.add(i)
+    before = list(claimed)
+    known = set(claimed)
+    marked = set(edited_ids) | {int(i) for i in account.get('stage_editor_stars', {}) if str(i).isdigit()}
+    level = account.get('main', {}).get('level', 0)
+    while True:
+        added = False
+        for mid, row in entries.items():
+            sid, pre = row['stage_id'], row['predecessor']
+            stage = saved.get(sid, {})
+            cfg = configs.get(sid)
+            if (mid not in known and sid in marked and cfg and stage.get('is_done') is True
+                    and stage.get('progress', 0) >= cfg['maxProgress'] and level >= row['min_level']
+                    and (not pre or pre in known)):
+                claimed.append(mid)
+                known.add(mid)
+                added = True
+        if not added:
+            break
+    if not claimed and runtime is None:
+        return
+    if runtime is None:
+        runtime = {'schema': 1, 'source_policy': _STORY_MISSION_POLICY, 'claimed_ids': claimed, 'receipts': []}
         account['mission_runtime'] = runtime
-    elif (not isinstance(runtime, dict) or runtime.get('schema') != 1 or
-          runtime.get('source_policy') != _STORY_MISSION_POLICY or
-          not isinstance(runtime.get('claimed_ids'), list)):
-        raise ValueError('主线任务记录格式错误')
-    claimed = runtime['claimed_ids']
-    claimed_set = set(claimed)
-    added = False
-    for mission_id in prefix:
-        if mission_id not in claimed_set:
-            claimed.append(mission_id)
-            claimed_set.add(mission_id)
-            added = True
-    if added:
-        base_claimed = sorted(mid for mid in claimed if mid in _STORY_MISSION_IDS)
-        other_claimed = [mid for mid in claimed if mid not in _STORY_MISSION_IDS]
-        runtime['claimed_ids'] = base_claimed + other_claimed
+    elif claimed != before:
+        runtime['claimed_ids'] = claimed
+    if claimed != before:
         data = account.get('mission_data')
         if isinstance(data, dict) and isinstance(data.get('mission_list'), list):
-            data['mission_list'] = [row for row in data['mission_list']
-                                    if not (isinstance(row, dict) and row.get('mission_id') in claimed_set)]
+            added_ids = set(claimed) - set(before)
+            data['mission_list'] = [r for r in data['mission_list'] if not (isinstance(r, dict) and r.get('mission_id') in added_ids)]
 
 
 def _unlock(account, catalog, identity):
@@ -258,7 +302,7 @@ def _unlock(account, catalog, identity):
         finally:
             visiting.remove(stage_id)
     prepare(identity, False)
-    _sync_completed_story_missions(account, saved, configs)
+    _sync_completed_story_missions(account, saved, configs, catalog, prepared)
     return ['已满足关卡 %d 的前置条件，目标关原有进度保持不变' % identity]
 
 
@@ -279,8 +323,8 @@ def _max_stars(account, catalog, op):
         _set_stars(account, saved, cfg, identity, range(len(cfg['challengeList'])))
         row = saved[identity]
         row.update(progress=max(row.get('progress', 0), cfg['maxProgress']), is_done=True)
-    if chapter == 1 and difficulty == 1 and kind in (None, 'story'):
-        _sync_completed_story_missions(account, saved, configs)
+    if kind in (None, 'story'):
+        _sync_completed_story_missions(account, saved, configs, catalog, (i for i, _ in selected))
     return ['已设置 %d 个关卡全部星级' % len(selected)]
 
 

@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "kind": "bh2017-stigmata-cultivation-reviewed-overlay",
+  "count": 9,
+  "files": [
+    {
+      "path": "runtime/server19.py",
+      "before": "92df799f199d3acff7897fa4ea721fdede1ff71a35acf43f7ef38b0704869ef0",
+      "before_size": 50152,
+      "after": "40cc44eb4ad99eeca97a30324b2972822a4c904d4b235ed3c476d729aa092469",
+      "size": 51175,
+      "payload": "payload/40cc44eb4ad99eeca97a30324b2972822a4c904d4b235ed3c476d729aa092469",
+      "before_sha256": "92df799f199d3acff7897fa4ea721fdede1ff71a35acf43f7ef38b0704869ef0",
+      "after_sha256": "40cc44eb4ad99eeca97a30324b2972822a4c904d4b235ed3c476d729aa092469",
+      "after_size": 51175
+    },
+    {
+      "path": "runtime/server19_equipment.py",
+      "before": "98dfd34c47a7ed4076cbba8d12a798c07f91d709bca6948d66f5d3b495e4b314",
+      "before_size": 51107,
+      "after": "53331718fe573af69889800c1ab926ebf464198ba157d75e7ac6e3b300b5e3a0",
+      "size": 50391,
+      "payload": "payload/53331718fe573af69889800c1ab926ebf464198ba157d75e7ac6e3b300b5e3a0",
+      "before_sha256": "98dfd34c47a7ed4076cbba8d12a798c07f91d709bca6948d66f5d3b495e4b314",
+      "after_sha256": "53331718fe573af69889800c1ab926ebf464198ba157d75e7ac6e3b300b5e3a0",
+      "after_size": 50391
+    },
+    {
+      "path": "runtime/server19_gm_overlay.py",
+      "before": "96892883a80fc5dc33621d55c07f158b3067f4c3411794ac83a04266d2fc0998",
+      "before_size": 10423,
+      "after": "f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
+      "size": 10724,
+      "payload": "payload/f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
+      "before_sha256": "96892883a80fc5dc33621d55c07f158b3067f4c3411794ac83a04266d2fc0998",
+      "after_sha256": "f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
+      "after_size": 10724
+    },
+    {
+      "path": "runtime/server19_shop_config.json",
+      "before": "40ee6a8e200bf20ab787bf2b655ee05a2cb9054d362f318c911e43bb6bddace3",
+      "before_size": 6734,
+      "after": "bc624804634728b0f2cf83f3010ab706a13a01ae51ad42c10cebf487dbd0ee7f",
+      "size": 6973,
+      "payload": "payload/bc624804634728b0f2cf83f3010ab706a13a01ae51ad42c10cebf487dbd0ee7f",
+      "before_sha256": "40ee6a8e200bf20ab787bf2b655ee05a2cb9054d362f318c911e43bb6bddace3",
+      "after_sha256": "bc624804634728b0f2cf83f3010ab706a13a01ae51ad42c10cebf487dbd0ee7f",
+      "after_size": 6973
+    },
+    {
+      "path": "runtime/.local-baseline/server19-dev/metadata-cg-icons-corrected/_exceloutputasset/shopgoodsdata",
+      "before": "728d605df91c0a6d3f40dc23625f63e05b688f2b0fe0cd1ba5224bcef18ce3e4",
+      "before_size": 611205,
+      "after": "855687cb49a0b4b8f818509ef914c0ad95aa6f4f0270e4edb842e03e91464ba4",
+      "size": 616646,
+      "payload": "payload/855687cb49a0b4b8f818509ef914c0ad95aa6f4f0270e4edb842e03e91464ba4",
+      "before_sha256": "728d605df91c0a6d3f40dc23625f63e05b688f2b0fe0cd1ba5224bcef18ce3e4",
+      "after_sha256": "855687cb49a0b4b8f818509ef914c0ad95aa6f4f0270e4edb842e03e91464ba4",
+      "after_size": 616646
+    },
+    {
+      "path": "resources/private/data/bh3-server19-metadata/_exceloutputasset/shopgoodsdata",
+      "before": "4ba4b3f497f0a849f28223393f65a7cb1f4ea8c901af865455045fdf59a1198f",
+      "before_size": 611211,
+      "after": "dd67898f2f10a4b8f868944abfe841b9284b71d5c80c959b72acfadf87a87573",
+      "size": 616652,
+      "payload": "payload/dd67898f2f10a4b8f868944abfe841b9284b71d5c80c959b72acfadf87a87573",
+      "before_sha256": "4ba4b3f497f0a849f28223393f65a7cb1f4ea8c901af865455045fdf59a1198f",
+      "after_sha256": "dd67898f2f10a4b8f868944abfe841b9284b71d5c80c959b72acfadf87a87573",
+      "after_size": 616652
+    },
+    {
+      "path": "resources/private/data/bh3-server19-resources/data/_exceloutput/shopgoodsdata",
+      "before": "1eb363eabdd09bc410b30ec4259e7a1bbca36ed6dc52bde1e8cea7b9699ca7a8",
+      "before_size": 187128,
+      "after": "7c1ef7c929a55ca84e979f1127fe047c714bd6b660c944657484b45866727b25",
+      "size": 188369,
+      "payload": "payload/7c1ef7c929a55ca84e979f1127fe047c714bd6b660c944657484b45866727b25",
+      "before_sha256": "1eb363eabdd09bc410b30ec4259e7a1bbca36ed6dc52bde1e8cea7b9699ca7a8",
+      "after_sha256": "7c1ef7c929a55ca84e979f1127fe047c714bd6b660c944657484b45866727b25",
+      "after_size": 188369
+    },
+    {
+      "path": "runtime/server19_stage.py",
+      "before": "af1a501d8e803c298d2779a20d2f6046ac01a86681c0dd975d8cf477a76d91e3",
+      "before_size": 60161,
+      "after": "259e2df727e1138bc2ce854902f01c8896ced1a43c9708be30aaa8b340f4bade",
+      "size": 60343,
+      "payload": "payload/259e2df727e1138bc2ce854902f01c8896ced1a43c9708be30aaa8b340f4bade",
+      "before_sha256": "af1a501d8e803c298d2779a20d2f6046ac01a86681c0dd975d8cf477a76d91e3",
+      "after_sha256": "259e2df727e1138bc2ce854902f01c8896ced1a43c9708be30aaa8b340f4bade",
+      "after_size": 60343
+    },
+    {
+      "path": "runtime/server19_shop.py",
+      "before": "3f3b62a7c18faf4ec35ac7553c31c9b2aae66c3078cc8747ad228345bec2a7de",
+      "before_size": 17340,
+      "after": "4ef1f228fb7dff5010e5708d63a26bc484a5fc420c9cb9fe4f1fabeb28bb7532",
+      "size": 17487,
+      "payload": "payload/4ef1f228fb7dff5010e5708d63a26bc484a5fc420c9cb9fe4f1fabeb28bb7532",
+      "before_sha256": "3f3b62a7c18faf4ec35ac7553c31c9b2aae66c3078cc8747ad228345bec2a7de",
+      "after_sha256": "4ef1f228fb7dff5010e5708d63a26bc484a5fc420c9cb9fe4f1fabeb28bb7532",
+      "after_size": 17487
+    }
+  ]
+}

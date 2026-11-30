@@ -1,0 +1,627 @@
+{
+  "Affix_HP": {
+    "before": "ade30523b4cf353266a546382856e3ac4564d8a29eb32643d9720cc0a4e45d1e",
+    "after": "8e36c086c0040475db9871f708324b1060b0f0c6cd31ff70cda3a2023be677fe",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_SP": {
+    "before": "feced0eeed139594e5ff4f4890e2d0b80c54b97a3c6fd10ca006d8c5f95b50bb",
+    "after": "580fcca462f6b0fec6d5288b0b415dbd6e32e0ae1b2edd33c6a0b7e248095c5d",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_DAM": {
+    "before": "0ed697ec7bca23dd2165be9fb7d9eee4caa3852e7e5a554d3988805a362dcabd",
+    "after": "e8ee3cb873d849aa2eb7d9cf99bcf50812865e62d0d6942c7da2a7af6043af7c",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_DEF": {
+    "before": "c1a11fe8bd77550efddf641c7cd83ef3c4de8f63b04bffba19695a27821b1789",
+    "after": "e167d0f6fd30fc105538eed213baf7ec40ce8cb1e95280cd138845d294fbd683",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_CRT": {
+    "before": "afcae2fd08bcfa80d145dbab5c303d84d3a277ca582487a197071408c207e517",
+    "after": "4d8fd867674d787b48f630e50a1c79f827072e7666e80b1b3ce791162d7fc03c",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_CDR": {
+    "before": "6235a4ba58f665634baafba65f68265bee726e7bb390101993577508aa2f94fd",
+    "after": "ad4923460e531860129482c6ff1cd9bda33fbce74e2e00ef321d1f3ecbc78a7d",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_HPRecover": {
+    "before": "ebf78ad4659964a03620b0593534e1059dc1714bba2c9dedb6f467a1901a9fe1",
+    "after": "b3f638263ba0c2bffdf56152cc09eb6699ef04a4e32cf2b86b3c3f545db17036",
+    "edits": [
+      [
+        8,
+        9,
+        "0d"
+      ],
+      [
+        24,
+        25,
+        "3d"
+      ],
+      [
+        28,
+        29,
+        "3d"
+      ],
+      [
+        32,
+        33,
+        "3d"
+      ],
+      [
+        36,
+        37,
+        "3d"
+      ],
+      [
+        80,
+        81,
+        "1d"
+      ],
+      [
+        108,
+        109,
+        ""
+      ],
+      [
+        111,
+        112,
+        "3d"
+      ]
+    ]
+  },
+  "Affix_SPRecover": {
+    "before": "2c75f547fd454fab7edff0530a4a7f7b75a474588115ce05fef1e5012b93e8a1",
+    "after": "a7dc8137880ad986a18cba10e78e55441b8630a911b94472321697a9bf9b7d37",
+    "edits": [
+      [
+        8,
+        9,
+        "0d"
+      ],
+      [
+        24,
+        25,
+        "3d"
+      ],
+      [
+        28,
+        29,
+        "3d"
+      ],
+      [
+        32,
+        33,
+        "3d"
+      ],
+      [
+        36,
+        37,
+        "3d"
+      ],
+      [
+        80,
+        81,
+        "1d"
+      ],
+      [
+        108,
+        109,
+        ""
+      ],
+      [
+        111,
+        113,
+        "3e9b"
+      ],
+      [
+        129,
+        130,
+        ""
+      ]
+    ]
+  },
+  "Affix_SPCostReduce": {
+    "before": "4eefb61885cc9a1b65a6a6513b0bd72966f27a37ddfc0d4edb0cc7c35e8f2093",
+    "after": "5dad2424f2712728d7dc2ac98293f6d95de8064587a104a2669af9cb72a79e77",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_ShieldDamageDelta": {
+    "before": "02bb1f13af20cd46407964970f625b575961f468d65ed5d3300059c4fdb9de8b",
+    "after": "1a829f88b91006aff61d28029ad4f75240c5f303c0e1167c89ca2698321b76a4",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_DAM2Bio": {
+    "before": "217ba1039eb1daba748c342d629868acd1d79e30b8056accf0ca54ca260fa645",
+    "after": "9fefae9420285de69a9d94c51a9349a6b6a7b027b8216778e438d2684416589c",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "32"
+      ]
+    ]
+  },
+  "Affix_DAM2Mecha": {
+    "before": "64aa44a02f1805ada5a1b7962d57a1eab91d387364326e4b88186e258568e6e0",
+    "after": "4d2347d3b32fcf2a6c031fe551b30e5ff823aff87a5552bcca68d0723caf8346",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "32"
+      ]
+    ]
+  },
+  "Affix_DAM2Psycho": {
+    "before": "18fdcb51f1f4816a3b38eafd2a0c37f408eadc7f9443a2d2fd76fe193d7cd7f0",
+    "after": "c1108128cbe2a4a6cce65ec4201c7ead7bbf4d4ef50a2c0060144a4f95500f46",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "32"
+      ]
+    ]
+  },
+  "Affix_FireDAM": {
+    "before": "8a62c799d2c7c21feab5e8a95c165bd731d448e4b6161d8bf88c2e3e12b9b123",
+    "after": "c4895d634317eea6059d762525b65c8cfda85767387d108aab4390927c47835a",
+    "edits": [
+      [
+        8,
+        9,
+        "6f"
+      ],
+      [
+        11,
+        12,
+        "21"
+      ],
+      [
+        27,
+        31,
+        ""
+      ]
+    ]
+  },
+  "Affix_IceDAM": {
+    "before": "24213462409f53cc34b11cecf8b4f409c0b74a7dedc7d102f93e70ad8386564b",
+    "after": "667e3c0b05ac06d25c0eb995941b4b5a260bd07a8bc77f8065cbfd859a92c021",
+    "edits": [
+      [
+        8,
+        9,
+        "6f"
+      ],
+      [
+        11,
+        12,
+        "21"
+      ],
+      [
+        29,
+        33,
+        ""
+      ]
+    ]
+  },
+  "Affix_ThunderDAM": {
+    "before": "c44a9f59775bc2869282f4d118bc95098520f9dbe932f971ed5d9d93bf518e33",
+    "after": "f59ed044dda9c07e0a59d4564054edef579aa6cd683e26e387d5a3cbe9e9db45",
+    "edits": [
+      [
+        8,
+        9,
+        "6f"
+      ],
+      [
+        11,
+        12,
+        "21"
+      ],
+      [
+        28,
+        32,
+        ""
+      ]
+    ]
+  },
+  "Affix_DualPistolerDAM": {
+    "before": "010808f34a5b0b19c0ebb4992fbb0604a933b86b8802512774f528fc3971d8b7",
+    "after": "108a3fa8f502a6e614f37f1bbfb0557408f4696943754c05c993cfcf9c2dd8a8",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_ShortSworderDAM": {
+    "before": "a6d216827a5862479ab5a4e0b28a92a527d076c2ee9eca94155f164e1249c1cc",
+    "after": "af809af09dee2175d51a236f58e63469277c5460189b4c69028f299b618a7407",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_MechaDAM": {
+    "before": "bc9d18213a564910a4af2ca857088a88a0520c12df2c8fd07a6ee5936f0a5d16",
+    "after": "b406258d9898a175fc7da7d2c0014b481b95929be56804c80d07ea049f0e2039",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_LongSworderDAM": {
+    "before": "0a20414ccf418846169dfa58c65c5e0c90a6c63dfde12ef3df9a6d21b4ecb9b5",
+    "after": "d0c22cf25261472b008454474fa69f3d5b57851c52622a05cfc1f2dfa16a6f0c",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_ClericDAM": {
+    "before": "d82c5d02c4479523bbc60e65a743da8c9520a56d463e33b1b956ec181685acee",
+    "after": "6c006a342c578da1a044fc8012758ff6a9fe286d611cb7164ea2e76b0e15d573",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_FighterDAM": {
+    "before": "d3f24a125a215aac9c0af54adbf11a7d6ab453bc608e5888a938df43b46d946d",
+    "after": "0721e8cdcc659b59c742bc829476cca0d07ab2fd8b90f6512e6fc77cc1e20072",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ],
+      [
+        80,
+        81,
+        "30"
+      ]
+    ]
+  },
+  "Affix_FireResist": {
+    "before": "a377126d5579658dae39b7e1bd208e6e5a48da3fca3cdd587175315e8fff7b38",
+    "after": "0f9ae09361a02cb3f6bbfb810a1836844fbf5bf88c88b9b14f21f40ab9ed630b",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_IceResist": {
+    "before": "5d2ff9d4253b9857985cd1ec2b9194e6e257b16c381d80b47928b8f76d10e278",
+    "after": "8a0826b06d5d43d4280e3afb1cfc03ee9980e858119c1af68243dab7b8eef524",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  },
+  "Affix_ThunderResist": {
+    "before": "dcb5eb0c22bbfe9057c25d529fb011eadc60fbd45ed41e14ec7f511c7978d641",
+    "after": "32ff643f6f67d65f945680479a1a8b7509c9166004857c688c2db4645cca9159",
+    "edits": [
+      [
+        23,
+        24,
+        "1d"
+      ],
+      [
+        62,
+        63,
+        ""
+      ],
+      [
+        71,
+        72,
+        "0d"
+      ]
+    ]
+  }
+}

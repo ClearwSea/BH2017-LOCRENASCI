@@ -1,4 +1,4 @@
-"""Verify launcher V0.3.0-r1 version, detail notice links, and reading gate."""
+"""Verify launcher V0.3.1 version, detail notice links, and reading gate."""
 from pathlib import Path
 import unittest
 
@@ -12,7 +12,7 @@ class LauncherNoticeTests(unittest.TestCase):
         activity = (JAVA_DIR / 'IntegratedActivity.java').read_text(encoding='utf-8')
         notice = (JAVA_DIR / 'LauncherNotice.java').read_text(encoding='utf-8')
 
-        self.assertIn('static final String VERSION = "V0.3.0-r1";', screen)
+        self.assertIn('static final String VERSION = "V0.3.1";', screen)
         self.assertIn(
             '"项目仅供数字遗产保存与学习交流，版权归米哈游所有\\n------------------\\n'
             '禁止倒卖；如果你是花钱付费获取，说明你被骗了，请申请退款并举报。"',

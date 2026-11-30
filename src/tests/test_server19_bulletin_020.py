@@ -76,7 +76,7 @@ APPROVED_V030 = (
 
 
 APPROVED_V030R1 = (
-    '<color=#FF4040FF>当前版本为V0.3.0-r1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '<color=#FF4040FF>该公告面向V0.3.0-r1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
     '\n'
     '<color=#00C3FFFF>本次修复与改进</color>\n'
     '1. 修复V0.3.0音频资源异常导致的舰桥、界面、商店、部分关卡及「女武神·迅羽」战斗、波动拳及通关结算语音与音效丢失的问题，恢复正常声音播放。\n'
@@ -94,12 +94,34 @@ APPROVED_V030R1 = (
 )
 
 
+APPROVED_V031 = (
+    '<color=#FF4040FF>当前版本为V0.3.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '\n'
+    '<color=#00C3FFFF>本次修复与改进</color>\n'
+    '1. <b>新增圣痕词缀培养系统</b>。开放圣痕词缀鉴定、词缀重构（含 0→1 开槽与双词缀重随）、词缀数值强化与分解返还，并尝试补全 25 条词缀战斗能力及部分圣痕装备技能的 1.9 兼容；配套培养材料可通过商店、GM 菜单及存档编辑器获取。\n'
+    '2. <b>尝试修复记忆战场解锁等级与关卡奖励</b>。记忆战场解锁等级调整为 Lv.38；修复第 4 章部分普通/困难关卡（4-15～4-17 对应关卡表）的奖励结算比例配置异常导致的无法结算。\n'
+    '3. <b>尝试修复「女武神·迅羽」剧情关切人异常与进图崩溃</b>。修复符华在含开场剧情关卡中切出后台瞬间出现在场外卡死的问题；修复助战/AI 控制器初始化迅羽时因缺失行为树资产导致的进图空指针崩溃。\n'
+    '4. <b>修复存档编辑器主线难度解锁</b>。修复内置与独立存档编辑器使用「满级模板 / 全难度满星」时未同步前置主线任务链，导致困难与噩梦难度主线未解锁的问题。\n'
+    '5. <b>尝试修复部分圣痕字段导致游戏进关卡死问题</b>。尝试兼容性修复阿提拉、时雨绮罗、里纳尔多、呼邪、查理曼、罗兰等圣痕装配导致进关卡死的问题（含圣痕减伤与伤害上限兼容）。\n'
+    '\n'
+    '<color=#00C3FFFF>更新提示</color>\n'
+    '请导入新版构建主包并沿用 V0.3.0-r1 配套补充资源包重新构建 APK；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
+    '\n'
+    '<color=#00C3FFFF>问题反馈</color>\n'
+    '如遇异常，请提交issue，并尽可能提供游戏包版本、手机型号、操作步骤、使用角色及报错截图；涉及存档的问题，请同时保留并上传出错时的存档，方便复现与排查，感谢。\n'
+    '\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
+
+
 class Bulletin020Test(unittest.TestCase):
     def test_approved_text_and_whitespace(self):
         self.assertEqual(APPROVED_V020R1, bulletin.UPDATE_CONTENT_V020R1)
         self.assertEqual(APPROVED_V021, bulletin.UPDATE_CONTENT_V021)
         self.assertEqual(APPROVED_V030, bulletin.UPDATE_CONTENT_V030)
         self.assertEqual(APPROVED_V030R1, bulletin.UPDATE_CONTENT_V030R1)
+        self.assertEqual(APPROVED_V031, bulletin.UPDATE_CONTENT_V031)
         self.assertEqual(APPROVED_V020, bulletin.UPDATE_CONTENT_V020)
         numbered = [line for line in APPROVED_V020R1.splitlines() if line[:2] in
                     ('1.', '2.', '3.')]
@@ -107,6 +129,7 @@ class Bulletin020Test(unittest.TestCase):
                          [str(i) + '.\u00a0' for i in range(1, 4)])
         self.assertNotIn('\\<color', APPROVED_V030)
         self.assertNotIn('\\<color', APPROVED_V030R1)
+        self.assertNotIn('\\<color', APPROVED_V031)
 
     def test_both_tabs_and_prior_announcement(self):
         kind, response = bulletin.response('GetBulletinReq', {}, {'type': 1})
@@ -116,6 +139,9 @@ class Bulletin020Test(unittest.TestCase):
         rows = [row for row in all_rows if row['title_button'] == '更新公告V0.2.0-r1']
         self.assertEqual({(row['id'], row['type']) for row in rows}, {(201821, 0), (201822, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V020R1 for row in rows))
+        v031 = [row for row in all_rows if row['title_button'] == '更新公告V0.3.1']
+        self.assertEqual({(row['id'], row['type']) for row in v031}, {(201861, 0), (201862, 1)})
+        self.assertTrue(all(row['content'] == APPROVED_V031 for row in v031))
         latest = [row for row in all_rows if row['title_button'] == '更新公告V0.3.0-r1']
         self.assertEqual({(row['id'], row['type']) for row in latest}, {(201851, 0), (201852, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V030R1 for row in latest))
@@ -125,6 +151,7 @@ class Bulletin020Test(unittest.TestCase):
         previous = [row for row in all_rows if row['title_button'] == '更新公告V0.2.1']
         self.assertEqual({(row['id'], row['type']) for row in previous}, {(201831, 0), (201832, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V021 for row in previous))
+        self.assertGreater(v031[0]['weight'], latest[0]['weight'])
         self.assertGreater(latest[0]['weight'], new[0]['weight'])
         self.assertGreater(new[0]['weight'], previous[0]['weight'])
         self.assertGreater(previous[0]['weight'], rows[0]['weight'])
@@ -145,10 +172,10 @@ class Bulletin020Test(unittest.TestCase):
 
     def test_specific_id_fetch(self):
         _, result = bulletin.response('GetBulletinReq', {},
-                                      {'type': 2, 'bulletin_id_list': [201851, 201852]})
+                                      {'type': 2, 'bulletin_id_list': [201861, 201862]})
         self.assertFalse(result['is_all'])
-        self.assertEqual({row['id'] for row in result['bulletin_list']}, {201851, 201852})
-        self.assertTrue(all(row['content'] == APPROVED_V030R1 for row in result['bulletin_list']))
+        self.assertEqual({row['id'] for row in result['bulletin_list']}, {201861, 201862})
+        self.assertTrue(all(row['content'] == APPROVED_V031 for row in result['bulletin_list']))
 
     def test_offline_guide_precedes_all_update_weights_in_each_tab(self):
         _, result = bulletin.response('GetBulletinReq', {}, {'type': 1})
@@ -163,7 +190,7 @@ class Bulletin020Test(unittest.TestCase):
                 v020 = next(row for row in updates if row['title_button'] == '更新公告V0.2.0')
                 current = next(row for row in updates if row['title_button'] == '更新公告V0.2.0-r1')
                 self.assertGreater(current['weight'], v020['weight'])
-                expected = ['更新公告V0.3.0-r1', '更新公告V0.3.0', '更新公告V0.2.1', '更新公告V0.2.0-r1',
+                expected = ['更新公告V0.3.1', '更新公告V0.3.0-r1', '更新公告V0.3.0', '更新公告V0.2.1', '更新公告V0.2.0-r1',
                             '更新公告V0.2.0', '更新公告V0.1.7',
                             '更新公告V0.1.6', '更新公告V0.1.5', '更新公告V0.1.4',
                             '更新公告V0.1.3', '更新公告V0.1.2']

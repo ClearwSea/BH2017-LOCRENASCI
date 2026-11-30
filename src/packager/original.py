@@ -34,7 +34,7 @@ def load_config(path):
 
 
 def build(config, reuse_data=None, resume=False):
-    from . import native, runtime_data, resources, audio, video, supplements
+    from . import audio, fuka_compat, memorial_arena, native, quick_duty, resources, runtime_data, supplements, video
     from .assemble import compile_host, announcement_prefab, run_command
     from .apk_format import build as compose
     work = config['work_dir']
@@ -95,10 +95,21 @@ def build(config, reuse_data=None, resume=False):
             work / 'logs/video', config.get('extra_videos') or supplemental_root / 'videos'))
         from . import release_021
         stage('v021-game-content', lambda: release_021.apply(work, supplemental_root))
-        from . import v030_verified_content, v030_binary_overlay
+        from . import stigmata_compat, v030_verified_content, v030_binary_overlay
         overlay = supplemental_root / 'fuka601/v1/fuka601-v1-content.zip'
         stage('v030-reviewed-content', lambda: v030_verified_content.apply(work, supplemental_root))
         stage('v030-native-overlay', lambda: v030_binary_overlay.apply_native(overlay, work / 'native/libil2cpp.so'))
+        from . import stigmata_cultivation_overlay
+        stage('stigmata-cultivation-reviewed-overlay', lambda: stigmata_cultivation_overlay.apply(
+            work, ROOT / 'release_021_data/stigmata_cultivation_v1', stigmata_cultivation_overlay.MANIFEST_SHA256))
+        stage('stigmata-battle-abilities', lambda: resources.restore_stigmata_battle_abilities(
+            work / 'resources/private/data/bh3-server19-baked/_baked'))
+        stage('stigmata-native-compat', lambda: stigmata_compat.apply(work))
+        stage('cultivation-affix-roots', lambda: stigmata_compat.apply_affixes(work))
+        stage('memorial-arena-level-gate', lambda: memorial_arena.apply(work / 'native/libil2cpp.so'))
+        stage('fuka-story-ai-compat', lambda: fuka_compat.apply(work / 'native/libil2cpp.so'))
+        stage('six-stage-reward-tables', lambda: resources.repair_stage_tables(work))
+        stage('quick-duty-client-tables', lambda: quick_duty.apply(work / 'resources'))
         stage('resource-packs', lambda: resources.pack(work / 'resources', work / 'embedded'))
         stage('runtime-capabilities', lambda: runtime_data.finish(work / 'runtime', work / 'native/libil2cpp.so',
             work / 'embedded/client-resources.json', work / 'runtime.zip'))
@@ -122,6 +133,8 @@ def build(config, reuse_data=None, resume=False):
         stage('sign', lambda: run_command([tools / 'apksigner.bat', 'sign', '--ks', config['keystore'], '--ks-key-alias', config['key_alias'],
             '--ks-pass', 'env:BH3_KEYSTORE_PASSWORD', '--key-pass', 'env:BH3_KEY_PASSWORD', '--out', work / 'candidate.apk', work / 'aligned.apk'], work, 'sign', env))
         stage('verify-signature', lambda: run_command([tools / 'apksigner.bat', 'verify', work / 'candidate.apk'], work, 'verify-signature', env))
+        receipt['verified_arm_sha256'] = fuka_compat.verify_apk(work / 'candidate.apk')
+        receipt['verified_quick_duty_tables'] = quick_duty.verify_apk(work / 'candidate.apk')
         receipt.pop('error', None)
         receipt.update(status='success', finished_utc=now(), apk='candidate.apk')
         write_json(work / 'original-build.json', receipt)

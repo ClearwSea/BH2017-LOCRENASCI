@@ -71,3 +71,31 @@ def patch_payload(payload):
     encoded = text.encode('utf-8')
     assert json.loads(encoded) == fixed
     return encoded, changes
+
+def patch_tsv(payload):
+    """Apply the reviewed ratio repair to the original client TSV fallback."""
+    lines = payload.splitlines(keepends=True)
+    header = lines[0].rstrip(b'\r\n').removeprefix(b'\xef\xbb\xbf').split(b'\t')
+    fields = ('levelId', 'chapterId', 'type', 'difficulty', *RATIO_FIELDS)
+    positions = {name: header.index(name.encode('ascii')) for name in fields}
+    affected = {str(identity).encode('ascii') for identity in STAGE_IDS}
+    result = [lines[0]]
+    candidates = []
+    originals = []
+    for line in lines[1:]:
+        if line.split(b'\t', 1)[0] in affected:
+            data = line.rstrip(b'\r\n')
+            cells = data.split(b'\t')
+            row = {key: int(cells[positions[key]]) for key in fields[:-2]}
+            row.update({key: float(cells[positions[key]]) for key in RATIO_FIELDS})
+            candidates.append(row)
+            originals.append((len(result), cells, line[len(data):]))
+        result.append(line)
+    _, changes = repair(candidates)
+    changed_ids = {row['stage_id'] for row in changes}
+    for row, (index, cells, ending) in zip(candidates, originals, strict=True):
+        if row['levelId'] in changed_ids:
+            cells[positions[RATIO_FIELDS[0]]] = b'0'
+            cells[positions[RATIO_FIELDS[1]]] = b'0.7'
+            result[index] = b'\t'.join(cells) + ending
+    return b''.join(result)

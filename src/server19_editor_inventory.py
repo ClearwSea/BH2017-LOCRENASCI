@@ -116,8 +116,10 @@ def _equip_check(account, catalog, avatar, slot, uid):
             compatible = kind == 'weapon' and meta.get('baseType') in ameta.get('weaponBaseTypeList', [])
         else:
             compatible = kind == 'stigmata' and meta.get('baseType') == slot - 1
-        if not compatible or (kind == 'stigmata' and item.get('is_affix_identify', True) is not True):
+        if not compatible:
             raise ValueError('Equipment is not compatible with this slot')
+        if kind == 'stigmata' and item.get('is_affix_identify', True) is not True:
+            raise ValueError('请先在游戏中鉴定该圣痕词缀后再装备')
         if any(owner is not avatar or position != slot for owner, position in _owners(account, uid)):
             raise ValueError('Equipment is already worn')
     total = 0
@@ -147,7 +149,12 @@ def _new_equipment(account, catalog, kind, identity, level=1, exp=0, protected=F
         raise ValueError('Unknown equipment kind')
     item = {'unique_id': _allocate(account, kind), 'id': _int(identity, 'equipment id', 1),
             'level': level, 'exp': exp, 'is_protected': protected}
-    _equipment_values(catalog, kind, item)
+    meta = _equipment_values(catalog, kind, item)
+    if kind == 'stigmata':
+        can_refine = meta.get('canRefine')
+        if type(can_refine) is not int or can_refine not in (0, 1):
+            raise ValueError('圣痕目录缺少有效的词缀重构信息')
+        item['is_affix_identify'] = can_refine == 0
     account.setdefault(kind + '_list', []).append(item)
     return item
 

@@ -24,6 +24,7 @@ _COMBO_RESIST_STRINGMAP_SHA = '87020a6c2c09f42f1509fb260e01c4983604ca4f5524d6af6
 
 def resource_capabilities(native, resource_manifest):
     from .material_training import adapt_ability_data
+    from .memorial_arena import AFTER_SHA256 as memorial_arena_native
 
     with Path(native).open('rb') as stream:
         elf = stream.read(20)
@@ -43,11 +44,27 @@ def resource_capabilities(native, resource_manifest):
                     return []
                 payloads.append(raw)
         stringmap, abilities = payloads
-        # The accepted 0.3.0 overlay changes the string map and native code.
-        # Both capabilities are allowed only for the exact reviewed triplet.
-        if (digest(Path(native)) == '5eae22d032e51af62f1f365fe1e67abba0a50058edf17eae3be555c194ff1d62'
-                and hashlib.sha256(stringmap).hexdigest() == 'e0b5016153ff0c2d19cd787f739dbff4989bd1eb2079f276430dab327c57da84'
-                and hashlib.sha256(abilities).hexdigest() == 'c13373e86e2cef402b33968645724a701f6b25493eb103fdbc2030fd57e04077'):
+        # The reviewed stigmata build preserves the two existing consumers
+        # and binds their unchanged data through the new artifact fingerprints.
+        triplet = (digest(Path(native)), hashlib.sha256(stringmap).hexdigest(),
+                   hashlib.sha256(abilities).hexdigest())
+        if triplet in (
+            (memorial_arena_native,
+             '898a5e43dbd685594456a7eacad4c96fe4c1a181fc5d9c873007434ca10b0521',
+             '13aa731370edf58f934c91f36632adcae77ebf2d58b2864d0d9af5b656ac055c'),
+            ('5eae22d032e51af62f1f365fe1e67abba0a50058edf17eae3be555c194ff1d62',
+             'e0b5016153ff0c2d19cd787f739dbff4989bd1eb2079f276430dab327c57da84',
+             'c13373e86e2cef402b33968645724a701f6b25493eb103fdbc2030fd57e04077'),
+            ('5eae22d032e51af62f1f365fe1e67abba0a50058edf17eae3be555c194ff1d62',
+             'e0b5016153ff0c2d19cd787f739dbff4989bd1eb2079f276430dab327c57da84',
+             '19ba50492c96cd6b031506cc982fb35333a0d0e2b870558610764e16e3cb1291'),
+            ('ac426d0216e8031e8afecfa13ce1ac3395d1d7c56bae640ebf529b8a9347c016',
+             '898a5e43dbd685594456a7eacad4c96fe4c1a181fc5d9c873007434ca10b0521',
+             'ff2431cb0cdde403bd2c530d6e72e5ec0101e9fc0c312627c1787096f2afd96b'),
+            (memorial_arena_native,
+             '898a5e43dbd685594456a7eacad4c96fe4c1a181fc5d9c873007434ca10b0521',
+             'ff2431cb0cdde403bd2c530d6e72e5ec0101e9fc0c312627c1787096f2afd96b'),
+        ):
             return ['avatar_combo_resist_v1', 'avatar_ordinary_shield_predicate_v1']
         # The reviewed map also binds the string references inside the two roots.
         if hashlib.sha256(stringmap).hexdigest() != _COMBO_RESIST_STRINGMAP_SHA:
@@ -68,7 +85,8 @@ def copy_sources(output):
                   'server19_editor_store.py', 'server19_editor_captain.py',
                   'server19_editor_inventory.py', 'server19_editor_progress.py',
                   'server19_editor_cabin.py', 'server19_editor_templates.py',
-                  'server19_editor_material_presets.py', 'server19_gm.py'))
+                  'server19_editor_material_presets.py', 'server19_gm.py',
+                  'server19_stigmata_affix.py', 'server19_stigmata_title.py'))
     pending = list(names)
     while pending:
         name = pending.pop()
@@ -83,7 +101,7 @@ def copy_sources(output):
     for name in names:
         shutil.copyfile(ROOT / name, output / name)
     for name in ('server19_gacha_policy.json', 'server19_repeat_drop_policy.json', 'server19_befall_drop_policy.json', 'server19_shop_config.json',
-                 'data/endless-climate-calibration.json'):
+                 'data/endless-climate-calibration.json', 'server19_affix_policy.json'):
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, path)

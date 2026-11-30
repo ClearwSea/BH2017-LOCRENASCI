@@ -41,6 +41,7 @@ def build(catalog, channels):
         ('equipment_exp', '装备强化材料', [i for i in range(3000, 3009) if i in by_id and
           by_id[i].get('ItemType') == 'evo_material' and by_id[i].get('gearExpProvideBase', 0) > 0], 500),
         ('equipment_evolution', '常用装备进化材料', [i for i, count in evolution_frequency.items() if count >= 5], 200),
+        ('stigmata_cultivation', '圣痕培养材料', [i for i in (8001, 8002, 8003, 8101, 8102, 8201, 8202, 8203, 8204, 8205, 8206, 8207, 8208, 8301, 8302, 8303, 8304) if i in by_id], 100),
         ('supply_tickets', '当前补给券', [i for i in ticket_ids if i in by_id and
           by_id[i].get('ItemType') == 'gacha_item'], 100),
     ]

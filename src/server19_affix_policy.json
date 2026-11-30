@@ -1,0 +1,58 @@
+{
+  "policy_type": "offline_local_policy_for_missing_1_9_node_tables",
+  "description": "Offline equal-weight policy, not recovered 1.9 server node tables.",
+  "strength_range": [
+    0,
+    100
+  ],
+  "fallback_strength_range": [
+    70,
+    100
+  ],
+  "distinct_affix_ids": true,
+  "exclusive_nonzero_unique_group": true,
+  "nodes": {
+    "1101": {
+      "level": 1,
+      "fallback": false,
+      "highQualityScore": 470,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    },
+    "1102": {
+      "level": 1,
+      "fallback": true,
+      "highQualityScore": 470,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    },
+    "1201": {
+      "level": 2,
+      "fallback": false,
+      "highQualityScore": 650,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    },
+    "1202": {
+      "level": 2,
+      "fallback": true,
+      "highQualityScore": 650,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    },
+    "1301": {
+      "level": 3,
+      "fallback": false,
+      "highQualityScore": 800,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    },
+    "1302": {
+      "level": 3,
+      "fallback": true,
+      "highQualityScore": 800,
+      "fallbackTimeCount": 10,
+      "entry_weight": 1
+    }
+  }
+}

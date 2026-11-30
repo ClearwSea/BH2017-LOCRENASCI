@@ -150,6 +150,18 @@ class PackagerChecks(unittest.TestCase):
         with self.assertRaisesRegex(core.BuildError, 'ratio policy'):
             core.validate_stage_policy(rows, 'repaired')
 
+    def test_client_stage_fallback_repair_preserves_other_fields_and_bytes(self):
+        from server19_stage_reward_compat import patch_tsv
+
+        header = b'levelId\tchapterId\ttype\tdifficulty\tavatarExpInside\tscoinInside\textra\r\n'
+        untouched = b'10431\t4\t1\t1\t0\t0.7\tunchanged\r\n'
+        source = header + untouched + b'10433\t4\t1\t1\t2\t2.7\tkeep\r\n'
+        expected = header + untouched + b'10433\t4\t1\t1\t0\t0.7\tkeep\r\n'
+        self.assertEqual(patch_tsv(source), expected)
+        self.assertEqual(patch_tsv(expected), expected)
+        with self.assertRaisesRegex(ValueError, 'Unreviewed compatibility preimage'):
+            patch_tsv(source.replace(b'2.7', b'4.7'))
+
     def test_repaired_policy_changes_only_the_ratio_requirement(self):
         rows = [{'levelId': identity, 'avatarExpInside': 0.0, 'scoinInside': 0.7}
                 for identity in (10432, 10433, 10434, 20432, 20433, 20434)]
