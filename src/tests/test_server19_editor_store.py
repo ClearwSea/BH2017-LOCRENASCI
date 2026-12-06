@@ -32,7 +32,9 @@ class EditorStoreTest(unittest.TestCase):
         next_digest = store.save(self.account, self.receipt, self.root / 'backup', digest, value)
         self.assertEqual((self.root / 'backup/account.json').read_bytes(), self.raw)
         self.assertEqual(json.loads((self.root / 'backup/metadata.json').read_bytes()), {'source': 'editor'})
-        self.assertEqual(json.loads(self.account.read_bytes()), value)
+        saved = json.loads(self.account.read_bytes())
+        self.assertEqual(saved.pop('save_compat'), {'editor_version': 'builtin-v0.3.1'})
+        self.assertEqual(saved, value)
         self.assertEqual(next_digest, hashlib.sha256(self.account.read_bytes()).hexdigest())
 
     def test_later_session_save_does_not_create_backup(self):
@@ -41,6 +43,15 @@ class EditorStoreTest(unittest.TestCase):
         store.save(self.account, self.receipt, None, digest, value)
         self.assertEqual(json.loads(self.account.read_bytes())['main']['scoin'], 25)
         self.assertFalse((self.root / 'backup').exists())
+
+    def test_marker_preserves_migration_receipts(self):
+        value, digest = store.read(self.account, self.receipt)
+        value['save_compat'] = {'migrations': ['legacy-exboss']}
+        store.save(self.account, self.receipt, None, digest, value)
+        saved = json.loads(self.account.read_bytes())
+        self.assertEqual(saved['schema'], 1)
+        self.assertEqual(saved['save_compat'], {'migrations': ['legacy-exboss'],
+                                                'editor_version': 'builtin-v0.3.1'})
 
     def test_interrupted_backup_never_publishes_partial_history(self):
         value, digest = store.read(self.account, self.receipt)

@@ -27,6 +27,8 @@ cooking = ModuleType('server19_cooking'); cooking.REQUESTS = frozenset()
 areas = ModuleType('server19_sakura_areas'); areas.state = lambda *args: []
 service = load_source('server19_openworld', {'server19_stage': stage,
                       'server19_commissions': commissions, 'server19_cooking': cooking})
+endless = load_source('server19_endless', {'server19_stage': stage,
+                      'server19_protocol': ModuleType('server19_protocol')})
 
 
 def row(i, pre=(), stars=0, difficulty=1, kind='story', chapter=1):
@@ -38,6 +40,14 @@ def base():
     return {'main': {'level': 80, 'scoin': 123, 'hcoin': 12}, 'stage_list': [],
             'stage_runtime': {'schema': 1, 'active': None, 'settlements': []},
             'mission_runtime': {'claimed_ids': [987]}, 'unknown': {'keep': True}}
+
+
+def unvisited_template(level):
+    catalog = {'playerleveldata': [{'level': 1, 'stamina': 80}],
+               'avatardata': [{'avatarID': 101, 'unlockStar': 1, 'initialWeapon': 20001}]}
+    account = templates.create(catalog, 'starter', uid=43210)
+    account['main']['level'] = level
+    return account
 
 
 class EditorProgressTests(unittest.TestCase):
@@ -126,6 +136,38 @@ class EditorProgressTests(unittest.TestCase):
         self.assertEqual(edited['main'], source['main'])
         self.assertEqual(edited['openworld_runtime']['receipts'], source['openworld_runtime']['receipts'])
 
+    def test_sakura_initializes_unvisited_template(self):
+        _, catalog = self.fixture()
+        catalog['sakura']['second_cycle'] = {'level': 30, 'needstory': 103}
+        catalog['sakura']['stories'].append(
+            {'StoryID': 201, 'Cycle': 2, 'PreStory': [103], 'MaxCount': 1})
+        op = {'op': 'sakura_set_part', 'cycle': 2, 'story_id': 201}
+        source = unvisited_template(30)
+        before = copy.deepcopy(source)
+        with patch.dict(sys.modules, {'server19_sakura_areas': areas, 'server19_openworld': service}), \
+             patch.object(service, '_CATALOG', catalog['sakura']):
+            defaults = service._world({})
+            runtime = service._runtime({})
+            for fields in ({}, {'openworld_data': defaults}, {'openworld_runtime': runtime}):
+                with self.subTest(existing=tuple(fields)):
+                    edited, _ = editor.apply(dict(source, **fields), catalog, op)
+                    expected = dict(defaults, cycle=2, finish_story_id_list=[101, 102, 103])
+                    self.assertEqual(edited['openworld_data'], expected)
+                    self.assertEqual(edited['openworld_runtime'], runtime)
+                    self.assertEqual(edited['openworld_editor_skipped'], [101, 102, 103])
+                    self.assertEqual(service._handle('GetOpenworldReq', edited, {}),
+                                     dict(expected, retcode=0, data_type=0))
+                    self.assertEqual(service._handle('AcceptOpenworldStoryReq', edited, {'story_id': 201}),
+                                     {'retcode': 0})
+                    self.assertEqual(edited['openworld_data']['cur_story_list'],
+                                     [{'story_id': 201, 'story_progress': 0}])
+            with self.assertRaisesRegex(ValueError, '舰长等级不足'):
+                editor.apply(unvisited_template(29), catalog, op)
+            active = dict(runtime, active={'area_id': 101})
+            with self.assertRaisesRegex(ValueError, '离开轮回地图'):
+                editor.apply(dict(source, openworld_runtime=active), catalog, op)
+        self.assertEqual(source, before)
+
     def test_legacy_unknown_reward_rewind_rejected(self):
         source, catalog = self.fixture(); del source['openworld_runtime']['receipts']['102']
         before = copy.deepcopy(source)
@@ -162,6 +204,42 @@ class EditorProgressTests(unittest.TestCase):
             editor.apply(source, self.catalog, {'op': 'abyss_set', 'group': 3, 'floor': 34}, now=200)
         self.assertEqual(source, before)
 
+    def test_abyss_initializes_unvisited_template_and_rolls_over(self):
+        source = unvisited_template(25)
+        before = copy.deepcopy(source)
+        op = {'op': 'abyss_set', 'group': 3, 'floor': 5}
+        now = 1796630400  # 2026-12-07 16:00 Asia/Shanghai
+        begin, end = endless.calendar(now)
+        runtime_catalog = {'floors': 33, 'item_ids': [70001, 70016]}
+        with patch.dict(sys.modules, {'server19_endless': endless}), \
+             patch.object(endless, 'CATALOG', runtime_catalog):
+            defaults = endless.state(copy.deepcopy(source), now)
+            expected = dict(defaults, group=3, progress=4, max_progress=4, progress_time=now)
+            edited, _ = editor.apply(source, self.catalog, op, now=now)
+            self.assertEqual(edited['endless_runtime'], expected)
+            self.assertEqual((expected['begin'], expected['end']), (1796587200, 1796846400))
+            self.assertNotIn('endless_rewards', edited)
+            response = endless.data(edited, edited['endless_runtime'], now)
+            self.assertEqual((response['group_level'], response['begin_time'], response['end_time']),
+                             (3, begin, end))
+
+            edited['endless_runtime']['claimed_floors'] = [1]
+            previous = copy.deepcopy(edited)
+            rolled, _ = editor.apply(edited, self.catalog, op, now=end)
+            next_defaults = endless.state(copy.deepcopy(source), end)
+            self.assertEqual(rolled['endless_runtime'],
+                             dict(next_defaults, group=3, progress=4, max_progress=4, progress_time=end))
+            self.assertEqual([r['begin_time'] for r in rolled['endless_rewards']], [begin])
+            self.assertEqual(edited, previous)
+
+            edited['endless_runtime']['active'] = {'team': [101]}
+            for timestamp in (now, end):
+                with self.subTest(timestamp=timestamp), self.assertRaisesRegex(ValueError, '结束深渊战斗'):
+                    editor.apply(edited, self.catalog, op, now=timestamp)
+            with self.assertRaisesRegex(ValueError, '25 级'):
+                editor.apply(unvisited_template(24), self.catalog, op, now=now)
+        self.assertEqual(source, before)
+
     def test_starter_template_uid_and_first_login_are_explicit(self):
         catalog = {'playerleveldata': [{'level': 1, 'stamina': 80}],
                    'avatardata': [{'avatarID': 101, 'unlockStar': 1, 'initialWeapon': 20001}]}
@@ -196,6 +274,8 @@ class EditorProgressTests(unittest.TestCase):
         starter_plain = templates.create(catalog, 'starter', uid=54320)
         self.assertEqual(starter_plain['guide_id_list'], [])
         full = templates.create(catalog, 'full_level', uid=54321)
+        self.assertEqual(starter_plain['main']['equipment_size_limit'], 500)
+        self.assertEqual(full['main']['equipment_size_limit'], 2080)
         self.assertEqual(full['guide_id_list'], [1010, 9081, 10001, 10002])
         self.assertEqual(full['mission_runtime']['source_policy'], 'deployed24_scoped_story_manual_claim')
         self.assertEqual(full['mission_runtime']['claimed_ids'], list(range(10001, 10031)))

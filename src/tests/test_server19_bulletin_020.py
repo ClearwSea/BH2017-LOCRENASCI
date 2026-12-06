@@ -95,7 +95,7 @@ APPROVED_V030R1 = (
 
 
 APPROVED_V031 = (
-    '<color=#FF4040FF>当前版本为V0.3.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '<color=#FF4040FF>该公告面向V0.3.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
     '\n'
     '<color=#00C3FFFF>本次修复与改进</color>\n'
     '1. <b>新增圣痕词缀培养系统</b>。开放圣痕词缀鉴定、词缀重构（含 0→1 开槽与双词缀重随）、词缀数值强化与分解返还，并尝试补全 25 条词缀战斗能力及部分圣痕装备技能的 1.9 兼容；配套培养材料可通过商店、GM 菜单及存档编辑器获取。\n'
@@ -115,6 +115,29 @@ APPROVED_V031 = (
 )
 
 
+APPROVED_V032 = (
+    '<color=#FF4040FF>当前版本为V0.3.2</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '\n'
+    '<color=#00C3FFFF>本次修复与改进</color>\n'
+    '1.\u00a0<color=#FF4040FF>重构</color> <b>全新原生启动页</b>，精简首屏并优化资源包与存档导入流程，支持直接从存档弹窗新建或读取已有存档。\n'
+    '2.\u00a0<color=#00C3FFFF>重构</color> <b>存档编辑器</b>，优化性能表现，修正满级体验存档的问题\n'
+    '3.\u00a0<color=#00C3FFFF>重构</color> <b>GM 控制台</b>，优化物品/套装发放，改善界面表现\n'
+    '4.\u00a0<color=#FF4040FF>兼容开放</color> 樱色轮回第 4 轮回附属支线，补全支线剧情与 7 项分支奖励，修复相关 NPC 对话及场景切换兼容。\n'
+    '5.\u00a0<color=#FF4040FF>兼容修复</color> 永世回忆第 3 章关卡配置、过场及结算异常；\n'
+    '6.\u00a0<color=#FF4040FF>兼容修复</color> 布洛妮娅山吹护盾、部分角色蓄力及服装技能特效依赖，避免进图报错或卡死。\n'
+    '7.\u00a0<color=#FF4040FF>兼容修复</color> 女武神·迅羽 AI 行动与助战异常，优化历史旧版存档的兼容性问题，程序将自动尝试无损迁移（<color=#FF4040FF>迅羽当前仍仅适配初始拳套，请勿强行装配其他拳套武器，可能造成未知问题</color>）。\n'
+    '\n'
+    '<color=#00C3FFFF>更新提示</color>\n'
+    '请导入新版构建主包并沿用 V0.3.0-r1 配套补充资源包重新构建 APK；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
+    '\n'
+    '<color=#00C3FFFF>问题反馈</color>\n'
+    '如遇异常，请提交issue，并尽可能提供游戏包版本、手机型号、操作步骤、使用角色及报错截图；涉及存档的问题，请同时保留并上传出错时的存档，方便复现与排查，感谢。\n'
+    '\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
+
+
 class Bulletin020Test(unittest.TestCase):
     def test_approved_text_and_whitespace(self):
         self.assertEqual(APPROVED_V020R1, bulletin.UPDATE_CONTENT_V020R1)
@@ -122,14 +145,20 @@ class Bulletin020Test(unittest.TestCase):
         self.assertEqual(APPROVED_V030, bulletin.UPDATE_CONTENT_V030)
         self.assertEqual(APPROVED_V030R1, bulletin.UPDATE_CONTENT_V030R1)
         self.assertEqual(APPROVED_V031, bulletin.UPDATE_CONTENT_V031)
+        self.assertEqual(APPROVED_V032, bulletin.UPDATE_CONTENT_V032)
         self.assertEqual(APPROVED_V020, bulletin.UPDATE_CONTENT_V020)
         numbered = [line for line in APPROVED_V020R1.splitlines() if line[:2] in
                     ('1.', '2.', '3.')]
         self.assertEqual([line[:3] for line in numbered],
                          [str(i) + '.\u00a0' for i in range(1, 4)])
+        numbered_v032 = [line for line in APPROVED_V032.splitlines()
+                         if line[:2] in ('1.', '2.', '3.', '4.', '5.', '6.', '7.')]
+        self.assertEqual([line[:3] for line in numbered_v032],
+                         [str(i) + '.\u00a0' for i in range(1, 8)])
         self.assertNotIn('\\<color', APPROVED_V030)
         self.assertNotIn('\\<color', APPROVED_V030R1)
         self.assertNotIn('\\<color', APPROVED_V031)
+        self.assertNotIn('\\<color', APPROVED_V032)
 
     def test_both_tabs_and_prior_announcement(self):
         kind, response = bulletin.response('GetBulletinReq', {}, {'type': 1})
@@ -142,6 +171,9 @@ class Bulletin020Test(unittest.TestCase):
         v031 = [row for row in all_rows if row['title_button'] == '更新公告V0.3.1']
         self.assertEqual({(row['id'], row['type']) for row in v031}, {(201861, 0), (201862, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V031 for row in v031))
+        v032 = [row for row in all_rows if row['title_button'] == '更新公告V0.3.2']
+        self.assertEqual({(row['id'], row['type']) for row in v032}, {(201871, 0), (201872, 1)})
+        self.assertTrue(all(row['content'] == APPROVED_V032 for row in v032))
         latest = [row for row in all_rows if row['title_button'] == '更新公告V0.3.0-r1']
         self.assertEqual({(row['id'], row['type']) for row in latest}, {(201851, 0), (201852, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V030R1 for row in latest))
@@ -151,6 +183,7 @@ class Bulletin020Test(unittest.TestCase):
         previous = [row for row in all_rows if row['title_button'] == '更新公告V0.2.1']
         self.assertEqual({(row['id'], row['type']) for row in previous}, {(201831, 0), (201832, 1)})
         self.assertTrue(all(row['content'] == APPROVED_V021 for row in previous))
+        self.assertGreater(v032[0]['weight'], v031[0]['weight'])
         self.assertGreater(v031[0]['weight'], latest[0]['weight'])
         self.assertGreater(latest[0]['weight'], new[0]['weight'])
         self.assertGreater(new[0]['weight'], previous[0]['weight'])
@@ -172,10 +205,10 @@ class Bulletin020Test(unittest.TestCase):
 
     def test_specific_id_fetch(self):
         _, result = bulletin.response('GetBulletinReq', {},
-                                      {'type': 2, 'bulletin_id_list': [201861, 201862]})
+                                      {'type': 2, 'bulletin_id_list': [201871, 201872]})
         self.assertFalse(result['is_all'])
-        self.assertEqual({row['id'] for row in result['bulletin_list']}, {201861, 201862})
-        self.assertTrue(all(row['content'] == APPROVED_V031 for row in result['bulletin_list']))
+        self.assertEqual({row['id'] for row in result['bulletin_list']}, {201871, 201872})
+        self.assertTrue(all(row['content'] == APPROVED_V032 for row in result['bulletin_list']))
 
     def test_offline_guide_precedes_all_update_weights_in_each_tab(self):
         _, result = bulletin.response('GetBulletinReq', {}, {'type': 1})
@@ -190,7 +223,7 @@ class Bulletin020Test(unittest.TestCase):
                 v020 = next(row for row in updates if row['title_button'] == '更新公告V0.2.0')
                 current = next(row for row in updates if row['title_button'] == '更新公告V0.2.0-r1')
                 self.assertGreater(current['weight'], v020['weight'])
-                expected = ['更新公告V0.3.1', '更新公告V0.3.0-r1', '更新公告V0.3.0', '更新公告V0.2.1', '更新公告V0.2.0-r1',
+                expected = ['更新公告V0.3.2', '更新公告V0.3.1', '更新公告V0.3.0-r1', '更新公告V0.3.0', '更新公告V0.2.1', '更新公告V0.2.0-r1',
                             '更新公告V0.2.0', '更新公告V0.1.7',
                             '更新公告V0.1.6', '更新公告V0.1.5', '更新公告V0.1.4',
                             '更新公告V0.1.3', '更新公告V0.1.2']

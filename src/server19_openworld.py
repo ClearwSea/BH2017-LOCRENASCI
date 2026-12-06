@@ -71,6 +71,10 @@ def configure(path):
         if data['third_cycle_reward'] != expected:
             raise ValueError('Third-cycle reward changed')
     fourth = data.get('fourth_cycle')
+    branch_ids = (list(range(101001, 101008))
+                  + list(range(102001, 102008))
+                  + list(range(103001, 103008)))
+    has_branches = False
     if fourth:
         if not third or (fourth['cycle'], fourth['level'], fourth['needstory'], fourth['endstory'], fourth['finishreward']) != (4, 42, 308, 411, 965050):
             raise ValueError('Fourth-cycle configuration changed')
@@ -80,10 +84,31 @@ def configure(path):
                         dict(id=5552, level=0, num=9), dict(id=8003, level=0, num=1)])
         if data['fourth_cycle_reward'] != expected:
             raise ValueError('Fourth-cycle reward changed')
-    if [r['StoryID'] for r in rows] != expected_ids:
+        actual_ids = [r['StoryID'] for r in rows]
+        if actual_ids == expected_ids + branch_ids:
+            has_branches = True
+        elif actual_ids != expected_ids:
+            raise ValueError('Unsupported story catalog')
+    elif [r['StoryID'] for r in rows] != expected_ids:
         raise ValueError('Unsupported story catalog')
+    branch_id_set = set(branch_ids)
     for row in rows:
         identity = row['StoryID']
+        if has_branches and identity in branch_id_set:
+            expected_pre = [411] if identity % 1000 == 1 else [identity - 1]
+            if (row['Cycle'], row['StoryArea'], row['StoryType'], row['PreStory']) != (4, 101, 2, expected_pre):
+                raise ValueError('Story ordering changed; audit required')
+            if row['MaxCount'] != 1 or row['HuntRewardEXp'] != 0:
+                raise ValueError('Unsupported progress or hunt EXP')
+            reward = data['rewards'][str(row['HuntRewardItem'])]
+            if any(reward[k] for k in ('exp', 'stamina', 'skill_point',
+                                      'friends_point', 'duty_point')):
+                raise ValueError('Additional reward business requires an audit')
+            if reward['item_list'] != [dict(id=5591, level=0, num=8)]:
+                raise ValueError('Additional story items require audit')
+            for key in ('scoin', 'hcoin'):
+                stage._u32(reward[key], key)
+            continue
         if (row['Cycle'], row['StoryArea'], row['StoryType'], row['PreStory']) != (
                 identity // 100, 102 if 408 <= identity <= 411 else 101, 1,
                 [308 if identity == 401 else 207 if identity == 301 else 111 if identity == 201 else identity - 1 if identity > 101 else 0]):

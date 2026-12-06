@@ -335,7 +335,7 @@ def _sakura(account, catalog, op):
         raise ValueError('缺少当前版本的轮回剧情目录')
     cycle = _integer(op.get('cycle'), '轮回', 1, 4)
     story = _integer(op.get('story_id'), '剧情 ID', 1)
-    ordered = [r for r in stories if isinstance(r, dict) and type(r.get('Cycle')) is int and 1 <= r['Cycle'] <= 4]
+    ordered = [r for r in stories if isinstance(r, dict) and type(r.get('Cycle')) is int and 1 <= r['Cycle'] <= 4 and r.get('StoryType', 1) == 1]
     ordered.sort(key=lambda r: (r['Cycle'], r['StoryID']))
     ids = [r['StoryID'] for r in ordered]
     if len(ids) != len(set(ids)) or story not in ids or ordered[ids.index(story)]['Cycle'] != cycle:
@@ -344,10 +344,25 @@ def _sakura(account, catalog, op):
     required = source.get(cycle_key, {}).get('level')
     if type(required) is not int or account.get('main', {}).get('level', 0) < required:
         raise ValueError('舰长等级不足以进入该轮回')
-    world = account.get('openworld_data')
-    runtime = account.get('openworld_runtime')
-    if not isinstance(world, dict) or not isinstance(runtime, dict) or runtime.get('schema') != 1 or runtime.get('active') is not None:
-        raise ValueError('请先进入过轮回并离开地图')
+    if 'openworld_runtime' not in account:
+        from server19_openworld import _runtime
+        _runtime(account)
+    runtime = account['openworld_runtime']
+    if not isinstance(runtime, dict) or runtime.get('schema') != 1:
+        raise ValueError('轮回运行记录格式错误')
+    if runtime.get('active') is not None:
+        raise ValueError('请先离开轮回地图')
+    # Match the initial fields in server19_openworld._world without running
+    # its catalog-dependent cycle advancement before the editor sets the part.
+    world = account.setdefault('openworld_data', {
+        'cycle': 1, 'finish_story_id_list': [], 'cur_story_list': [],
+        'event_list': [], 'over_view_list': [], 'cook_list': [], 'event_stat_list': [],
+        'quest_data': {'is_open': False, 'quest_list': [], 'level': 1},
+        'servant_level': 0, 'servant_exp': 0,
+        'period_max_quest_num': 0, 'period_finish_quest_num': 0,
+    })
+    if not isinstance(world, dict):
+        raise ValueError('轮回剧情记录格式错误')
     finished, current, receipts = world.get('finish_story_id_list'), world.get('cur_story_list'), runtime.get('receipts')
     if not isinstance(finished, list) or not isinstance(current, list) or not isinstance(receipts, dict):
         raise ValueError('轮回剧情记录格式错误')
@@ -389,15 +404,24 @@ def _abyss(account, catalog, op, now):
     group = _integer(op.get('group'), '深渊段位', 1, 7)
     floors = _integer(catalog.get('abyss_floors'), '深渊层数', 1)
     floor = _integer(op.get('floor'), '深渊目标层', 1, floors)
-    state = account.get('endless_runtime')
-    if not isinstance(state, dict) or any(type(state.get(k)) is not int for k in ('begin', 'end', 'group', 'progress', 'max_progress')):
-        raise ValueError('请先进入一次深渊并刷新本期数据')
-    if account.get('main', {}).get('level', 0) < 25 or not state['begin'] <= now < state['end']:
-        raise ValueError('深渊尚未解锁或本期数据已过期')
-    if state.get('active') is not None or 'active' not in state:
-        raise ValueError('请先结束深渊战斗')
-    if not 1 <= state['group'] <= 7:
-        raise ValueError('原深渊段位不在支持范围内')
+    if account.get('main', {}).get('level', 0) < 25:
+        raise ValueError('深渊尚未解锁，需要达到 25 级')
+    state = None
+    if 'endless_runtime' in account:
+        state = account['endless_runtime']
+        if not isinstance(state, dict) or any(type(state.get(k)) is not int for k in ('begin', 'end', 'group', 'progress', 'max_progress')):
+            raise ValueError('深渊运行记录格式错误')
+        if state.get('active') is not None or 'active' not in state:
+            raise ValueError('请先结束深渊战斗')
+        if not 1 <= state['group'] <= 7:
+            raise ValueError('原深渊段位不在支持范围内')
+    if state is None or now >= state['end']:
+        import server19_endless as endless
+        if endless.CATALOG is None:
+            raise ValueError('运行时深渊目录尚未配置')
+        state = endless.state(account, now)
+    if not state['begin'] <= now < state['end']:
+        raise ValueError('深渊周期与当前时间不一致')
     if state['group'] != group:
         state['group'] = group
         for key in ('display_temperature', 'climate_opponents', 'best_floor33_seconds'):

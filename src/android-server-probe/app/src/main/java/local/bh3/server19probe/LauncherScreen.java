@@ -48,7 +48,7 @@ import java.util.Locale;
 
 /** Native launcher presentation. All actions and progress come from IntegratedActivity. */
 final class LauncherScreen {
-    static final String VERSION = "V0.3.1";
+    static final String VERSION = "V0.3.2";
     interface Actions {
         void selectResource();
         void selectSave();
@@ -108,7 +108,8 @@ final class LauncherScreen {
     private void add(LinearLayout parent,View child,int top){LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=d(top);parent.addView(child,lp);}
     private LinearLayout panel(int color){LinearLayout p=col();p.setPadding(d(16),d(14),d(16),d(14));p.setBackground(shape(color,line,14));return p;}
     private TextView section(String value){return text(value,11,muted,true);}
-    private TextView button(String label,Runnable action){TextView v=text(label,9,0xffd0d4d9,true);v.setGravity(Gravity.CENTER);v.setPadding(d(8),d(8),d(8),d(8));v.setBackground(shape(0xff202327,line,7));v.setOnClickListener(w->action.run());return v;}
+    private TextView button(String label){TextView v=text(label,9,0xffd0d4d9,true);v.setGravity(Gravity.CENTER);v.setPadding(d(8),d(8),d(8),d(8));v.setBackground(shape(0xff202327,line,7));return v;}
+    private TextView button(String label,Runnable action){TextView v=button(label);v.setOnClickListener(w->action.run());return v;}
     private TextView action(String label,Runnable task){TextView v=text(label,12,accents[theme],true);v.setPadding(d(8),d(9),d(8),d(9));v.setOnClickListener(w->task.run());actionButtons.add(v);return v;}
     private void record(String message){
         String stamp=new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ROOT).format(new Date());
@@ -186,9 +187,28 @@ final class LauncherScreen {
     }
     private LinearLayout notice(boolean compact){
         LinearLayout p=panel(0xff24221f);p.setPadding(d(compact?12:16),d(compact?8:12),d(compact?12:16),d(compact?8:12));
-        LinearLayout h=row();h.addView(text("△   重要公告",compact?12:14,0xffe3c69e,true),new LinearLayout.LayoutParams(0,-2,1));h.addView(text("NOTICE",compact?8:9,0xffaf9779,true));p.addView(h);
-        TextView body=text("项目仅供数字遗产保存与学习交流，版权归米哈游所有\n------------------\n禁止倒卖；如果你是花钱付费获取，说明你被骗了，请申请退款并举报。",compact?10:12,0xffc7b9a7,false);body.setLineSpacing(d(compact?2:3),1);add(p,body,compact?4:8);
-        TextView details=text("查看完整公告  →",compact?9:10,0xffe3c69e,true);details.setGravity(Gravity.RIGHT);details.setPadding(0,d(compact?3:7),0,0);details.setOnClickListener(v->noticeDialog());add(p,details,compact?2:4);return p;
+        p.addView(text("△   重要公告", compact ? 12 : 14, 0xffe3c69e, true));
+        String noticeBody = "项目仅供数字遗产保存与学习交流，版权归米哈游所有。\n"
+                + "禁止倒卖；如果你是花钱付费获取，说明你被骗了，请申请退款并举报。\n"
+                + "登录说明：本项目纯离线，进游戏后选择游客入口，或随便输入任意账号密码均可直接登录。";
+        TextView body = text(noticeBody, compact ? 10 : 12, 0xffc7b9a7, false);
+        SpannableString formatted = new SpannableString(noticeBody);
+        int offlineStart = noticeBody.indexOf("纯离线");
+        if (offlineStart >= 0) {
+            formatted.setSpan(new ForegroundColorSpan(0xffff6b63), offlineStart, offlineStart + 3,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            formatted.setSpan(new StyleSpan(Typeface.BOLD), offlineStart, offlineStart + 3,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        body.setText(formatted);
+        body.setLineSpacing(d(2), 1);
+        add(p, body, compact ? 4 : 6);
+        TextView details = text("查看完整公告 →", compact ? 10 : 11, 0xffe3c69e, true);
+        details.setGravity(Gravity.END);
+        details.setPadding(0, d(4), 0, d(4));
+        details.setOnClickListener(v -> noticeDialog());
+        add(p, details, 2);
+        return p;
     }
     private LinearLayout noticeDialogBox(boolean closeable,Dialog pop){
         LinearLayout box=col();box.setPadding(d(22),d(20),d(20),d(20));box.setBackground(shape(0xff1b1e22,0xff34383d,16));
@@ -272,20 +292,98 @@ final class LauncherScreen {
     private void detailDialog(boolean resource){
         new AlertDialog.Builder(activity).setTitle(resource?"资源包路径":"存档路径").setMessage(resource?resourceDetails:saveDetails).setPositiveButton("关闭",null).show();
     }
-    private LinearLayout resource(boolean isResource){
-        LinearLayout p=panel(cards[theme]);LinearLayout h=row();h.addView(text((isResource?"▧   游戏资源包":"▣   游戏存档"),14,white,true),new LinearLayout.LayoutParams(0,-2,1));String state=isResource?resourceState:saveState;int stateColor=state.equals("已导入")?green:state.startsWith("待")?0xffe3c69e:muted;h.addView(text("●  "+state,10,stateColor,true));TextView details=button("⋯",()->detailDialog(isResource));details.setTextSize(19);details.setPadding(d(8),d(2),d(8),d(2));details.setContentDescription(isResource?"资源包详情":"存档详情");LinearLayout.LayoutParams detailParams=new LinearLayout.LayoutParams(-2,-2);detailParams.leftMargin=d(8);h.addView(details,detailParams);p.addView(h);
-        TextView title=text(isResource?resourceTitle:saveTitle,12,white,true);title.setMaxLines(2);title.setEllipsize(TextUtils.TruncateAt.END);add(p,title,10);
-        add(p,text(isResource?"配套视频资源 ZIP":"服务端 JSON 存档",10,muted,false),2);
-        LinearLayout buttons=row();buttons.addView(action("选择 / 更换  →",isResource?actions::selectResource:actions::selectSave));if(!isResource){exportControl=action("导出当前存档",actions::exportSave);buttons.addView(exportControl);}add(p,buttons,6);return p;
+    private void saveSourceDialog() {
+        new AlertDialog.Builder(activity)
+                .setTitle("选择或新建游戏存档")
+                .setMessage("可导入本地已有的服务端 JSON 存档，或直接进入存档编辑器新建满级 / 初始存档。")
+                .setPositiveButton("前往存档编辑器", (d, w) -> actions.editSave())
+                .setNeutralButton("选择已有存档", (d, w) -> actions.selectSave())
+                .setNegativeButton("取消", null)
+                .show();
     }
-    private LinearLayout toolCard(){
-        LinearLayout p=col();p.addView(section("02 / UTILITIES"));add(p,text("功能工具",15,white,true),4);LinearLayout cards=row();cards.setGravity(Gravity.TOP);
-        LinearLayout editor=toolTile("存档编辑","查看和修改存档","✎");editor.setAlpha(1f);editor.setOnClickListener(v->actions.editSave());
-        cards.addView(editor,new LinearLayout.LayoutParams(0,-2,1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=d(10);
-        LinearLayout server=toolTile("服务端调整","本地活动与深渊设置","☷");server.setAlpha(1f);server.setOnClickListener(v->actions.adjustServer());cards.addView(server,lp);add(p,cards,9);return p;
+    private LinearLayout twoColumns(View left, View right) {
+        LinearLayout columns = row();
+        columns.setGravity(Gravity.TOP);
+        columns.addView(left, new LinearLayout.LayoutParams(0, -1, 1));
+        LinearLayout.LayoutParams rightParams = new LinearLayout.LayoutParams(0, -1, 1);
+        rightParams.leftMargin = d(8);
+        columns.addView(right, rightParams);
+        return columns;
     }
-    private LinearLayout toolTile(String name,String description,String icon){LinearLayout p=panel(cards[theme]);p.setPadding(d(12),d(10),d(12),d(10));p.setAlpha(.64f);p.addView(text(icon,12,accents[theme],true));add(p,text(name,12,white,true),7);add(p,text(description,9,muted,false),3);return p;}
-    private LinearLayout settings(){LinearLayout p=panel(cards[theme]);LinearLayout r=row();LinearLayout labels=col();labels.addView(text("辅助伤害 20×",12,white,true));add(labels,text("需要完全重启游戏实现",9,muted,false),3);r.addView(labels,new LinearLayout.LayoutParams(0,-2,1));damageSwitch=new Switch(activity);damageSwitch.setChecked(damage);damageSwitch.setOnCheckedChangeListener((v,checked)->{damage=checked;actions.changeDamage(checked);});r.addView(damageSwitch);p.addView(r);return p;}
+    private LinearLayout resource(boolean isResource) {
+        LinearLayout card = panel(cards[theme]);
+        card.setPadding(d(10), d(8), d(10), d(6));
+        LinearLayout header = row();
+        header.addView(text(isResource ? "游戏资源包" : "游戏存档", 13, white, true),
+                new LinearLayout.LayoutParams(0, -2, 1));
+        TextView details = button("⋯", () -> detailDialog(isResource));
+        details.setTextSize(16);
+        details.setPadding(d(6), d(2), d(6), d(2));
+        details.setContentDescription(isResource ? "资源包详情" : "存档详情");
+        header.addView(details);
+        card.addView(header);
+
+        String state = isResource ? resourceState : saveState;
+        int stateColor = state.equals("已导入") ? green : state.startsWith("待") ? 0xffe3c69e : muted;
+        add(card, text("● " + state, 10, stateColor, true), 2);
+        TextView title = text(isResource ? resourceTitle : saveTitle, 11, white, true);
+        title.setMaxLines(2);
+        title.setEllipsize(TextUtils.TruncateAt.END);
+        add(card, title, 2);
+        TextView select = action("选择 / 更换", isResource ? actions::selectResource : this::saveSourceDialog);
+        select.setPadding(0, d(7), 0, d(7));
+        add(card, select, 2);
+        if (!isResource) {
+            exportControl = action("导出当前存档", actions::exportSave);
+            exportControl.setPadding(0, d(7), 0, d(7));
+            add(card, exportControl, 0);
+        }
+        return card;
+    }
+    private LinearLayout toolCard() {
+        LinearLayout editor = toolTile("存档编辑", "新建满级/初始档、改女武神、装备与剧情", null);
+        editor.setOnClickListener(v -> actions.editSave());
+        LinearLayout server;
+        if (activity instanceof GmProbeLauncher) {
+            GmProbeLauncher gm = (GmProbeLauncher) activity;
+            Switch toggle = gm.createGmSwitch();
+            server = toolTile("GM 浮窗", GmProbeLauncher.GM_DESCRIPTION, toggle);
+            server.setOnClickListener(v -> toggle.toggle());
+        } else {
+            server = toolTile("服务端调整", "本地活动与深渊设置", null);
+            server.setOnClickListener(v -> actions.adjustServer());
+        }
+        return twoColumns(editor, server);
+    }
+    private LinearLayout toolTile(String name, String description, Switch toggle) {
+        LinearLayout card = panel(cards[theme]);
+        card.setPadding(d(10), d(6), d(10), d(8));
+        LinearLayout header = row();
+        header.setMinimumHeight(d(26));
+        header.addView(text(name, 13, white, true), new LinearLayout.LayoutParams(0, -2, 1));
+        if (toggle != null) header.addView(toggle);
+        card.addView(header);
+        add(card, text(description, 11, muted, false), 2);
+        return card;
+    }
+    private LinearLayout settings() {
+        LinearLayout card = panel(cards[theme]);
+        card.setPadding(d(10), d(7), d(10), d(7));
+        LinearLayout controls = row();
+        LinearLayout labels = col();
+        labels.addView(text("辅助伤害 20×", 13, white, true));
+        add(labels, text("战斗伤害提升至 20 倍（需完全重启游戏生效）", 11, muted, false), 2);
+        controls.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        damageSwitch = new Switch(activity);
+        damageSwitch.setChecked(damage);
+        damageSwitch.setOnCheckedChangeListener((v, checked) -> {
+            damage = checked;
+            actions.changeDamage(checked);
+        });
+        controls.addView(damageSwitch);
+        card.addView(controls);
+        return card;
+    }
     private final class Steps extends View {
         Steps(){super(activity);}
         @Override protected void onDraw(Canvas c){super.onDraw(c);float width=getWidth(),gap=width/6f,cy=d(12),radius=d(8);Paint p=new Paint(3);p.setStrokeWidth(d(1));p.setColor(0xff373b40);c.drawLine(gap/2,cy,width-gap/2,cy,p);
@@ -313,9 +411,24 @@ final class LauncherScreen {
         activity.getWindow().setStatusBarColor(backgrounds[theme]);activity.getWindow().setNavigationBarColor(backgrounds[theme]);LinearLayout root=col();root.setBackgroundColor(backgrounds[theme]);activity.setContentView(root);
         if(!landscape){LinearLayout toolbar=row();toolbar.setPadding(d(14),d(3),d(14),d(3));toolbar.addView(text("BH2017 / 启动器",9,muted,true),new LinearLayout.LayoutParams(0,-2,1));toolbar.addView(button("⚙ 主题",this::themeDialog));root.addView(toolbar);}
         LinearLayout body=row();body.setGravity(Gravity.TOP);root.addView(body,new LinearLayout.LayoutParams(-1,0,1));contentScroll=new ScrollView(activity);contentScroll.setFillViewport(true);contentScroll.setClipToPadding(false);body.addView(contentScroll,new LinearLayout.LayoutParams(0,-1,1));LinearLayout content=col();content.setPadding(d(18),d(14),d(18),d(18));contentScroll.addView(content);
-        if(landscape){content.setPadding(d(16),d(9),d(16),d(20));if(activity.getResources().getConfiguration().screenWidthDp>=850){LinearLayout intro=row();intro.setGravity(Gravity.TOP);intro.addView(hero(true),new LinearLayout.LayoutParams(0,-2,1));LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(0,-2,1);np.leftMargin=d(10);intro.addView(notice(true),np);content.addView(intro);}else{content.addView(hero(true));add(content,notice(true),10);}
-            add(content,section("01 / STARTUP FILES   ·   启动准备"),13);if(activity.getResources().getConfiguration().screenWidthDp>=800){LinearLayout cards=row();cards.setGravity(Gravity.TOP);cards.addView(resource(true),new LinearLayout.LayoutParams(0,-2,1));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1);lp.leftMargin=d(10);cards.addView(resource(false),lp);add(content,cards,8);}else{add(content,resource(true),8);add(content,resource(false),8);}add(content,toolCard(),14);add(content,section("03 / PREFERENCES    ·    游戏设置"),14);add(content,settings(),7);body.addView(dock(true),new LinearLayout.LayoutParams(d(250),-1));
-        }else{content.addView(hero(false));add(content,notice(false),10);add(content,section("01 / STARTUP FILES     ·     启动准备"),16);add(content,resource(true),8);add(content,resource(false),8);add(content,toolCard(),14);add(content,section("03 / PREFERENCES    ·    游戏设置"),14);add(content,settings(),7);
+        if (landscape) content.setPadding(d(16), d(9), d(16), d(20));
+        content.addView(hero(landscape));
+        add(content, notice(landscape), 8);
+        boolean prepared = "已导入".equals(resourceState) && !"未选择".equals(saveState);
+        if (prepared) {
+            add(content, toolCard(), 8);
+            add(content, settings(), 8);
+            add(content, section("启动准备"), 10);
+            add(content, twoColumns(resource(true), resource(false)), 6);
+        } else {
+            add(content, section("启动准备"), 10);
+            add(content, twoColumns(resource(true), resource(false)), 6);
+            add(content, toolCard(), 8);
+            add(content, settings(), 8);
+        }
+        if (landscape) {
+            body.addView(dock(true), new LinearLayout.LayoutParams(d(250), -1));
+        } else {
             LinearLayout foot=col();foot.setPadding(d(12),d(5),d(12),d(8));foot.setBackgroundColor(cards[theme]);root.addView(foot);if(portraitExpanded)foot.addView(dock(false),new LinearLayout.LayoutParams(-1,d(340)));else{LinearLayout status=row();status.setPadding(d(12),d(7),d(12),d(7));status.setBackground(shape(cards[theme],line,10));LinearLayout summary=col();summary.addView(text("◷  LAUNCH MONITOR / 启动状态",9,muted,true));compactStatus=text(latest,12,white,true);add(summary,compactStatus,3);status.addView(summary,new LinearLayout.LayoutParams(0,-2,1));status.addView(button("展开 ⌃",()->{portraitExpanded=true;render();}));status.setOnClickListener(v->{portraitExpanded=true;render();});foot.addView(status);TextView start=startButton(false);start.setPadding(0,d(12),0,d(12));add(foot,start,8);}}
         ScrollView restored=contentScroll;restored.post(()->restored.scrollTo(0,oldScroll));sync();
     }

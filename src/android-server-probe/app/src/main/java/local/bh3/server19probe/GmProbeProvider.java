@@ -1,6 +1,7 @@
 package local.bh3.server19probe;
 
 import android.app.Activity;
+import local.bh3.server19probe.gm.GmOverlayController;
 import android.app.Application;
 import android.content.Context;
 import android.graphics.Color;
@@ -12,16 +13,9 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.webkit.RenderProcessGoneDetail;
-import android.webkit.WebChromeClient;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.widget.Button;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public final class GmProbeProvider implements Application.ActivityLifecycleCallbacks {
@@ -29,7 +23,6 @@ public final class GmProbeProvider implements Application.ActivityLifecycleCallb
     static final String ENABLED = "enabled";
     private static final String TAG = "BH3GmViewProbe";
     private static final String GAME = "com.miHoYo.overridenativeactivity.OverrideNativeActivity";
-    private static final String PAGE = "file:///android_asset/gm2017.html";
     private static final String DOCK_RIGHT = "dock_right";
     private static final String DOCK_HEIGHT = "dock_height";
     private Activity game;
@@ -37,8 +30,8 @@ public final class GmProbeProvider implements Application.ActivityLifecycleCallb
     private WindowManager.LayoutParams handlePosition;
     private WindowManager.LayoutParams panelPosition;
     private View.OnLayoutChangeListener rootSizeListener;
-    private LinearLayout panel;
-    private WebView browser;
+    private View panel;
+    private GmOverlayController controller;
     private static final long HANDLE_IDLE_MS = 3000;
     private final Runnable fadeHandle = () -> {
         if (handle != null && handle.isAttachedToWindow())
@@ -138,38 +131,19 @@ public final class GmProbeProvider implements Application.ActivityLifecycleCallb
         if (panel != null) return;
         wakeHandle(false);
         activity.getWindowManager().removeViewImmediate(handle);
-        panel = new LinearLayout(activity);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setClickable(true);
-        panel.setSystemUiVisibility(activity.getWindow().getDecorView().getWindowSystemUiVisibility());
-        panel.setBackground(background(0xff151d2b, dp(activity, 10)));
-        panel.setClipToOutline(true);
-
-        LinearLayout header = new LinearLayout(activity);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(activity, 12), 0, dp(activity, 6), 0);
-        TextView title = new TextView(activity);
-        title.setText("GM 控制台");
-        title.setContentDescription("GM 控制台，拖动标题栏移动面板");
-        title.setTextColor(0xffeef4fa);
-        title.setGravity(Gravity.CENTER_VERTICAL);
-        header.addView(title, new LinearLayout.LayoutParams(0, -1, 1));
-        Button close = new Button(activity);
-        close.setText("收起");
-        close.setOnClickListener(v -> collapse(true, "button"));
-        header.addView(close);
-        panel.addView(header, new LinearLayout.LayoutParams(-1, dp(activity, 44)));
-
         FrameLayout root = content(activity);
-        int width = Math.min(dp(activity, 370), root.getWidth() - dp(activity, 16));
         int edge = dp(activity, 8);
-        panelPosition = subwindow(activity, width, root.getHeight() - edge * 2, true);
-        panelPosition.x = dockRight(activity) ? root.getWidth() - width - edge : edge;
-        panelPosition.y = edge;
-        title.setOnTouchListener(new Drag(root, panel, panelPosition, false));
+        int width = Math.min(dp(activity, 540), Math.max(1, root.getWidth() - edge * 2));
+        int height = Math.min(dp(activity, 331), Math.max(1, root.getHeight() - edge * 2));
+        panelPosition = subwindow(activity, width, height, true);
+        panelPosition.x = (root.getWidth() - width) / 2;
+        panelPosition.y = (root.getHeight() - height) / 2;
+        controller = new GmOverlayController(activity, new GmMailbox(activity)::request,
+                () -> collapse(true, "button"), () -> collapse(true, "training"));
+        panel = controller.createPanel();
         activity.getWindowManager().addView(panel, panelPosition);
+        controller.open();
         Log.i(TAG, "OPEN");
-        openPage(activity);
     }
 
     private final class Drag implements View.OnTouchListener {
@@ -240,67 +214,12 @@ public final class GmProbeProvider implements Application.ActivityLifecycleCallb
         }
     }
 
-    private void openPage(Activity activity) {
-        try {
-            browser = new WebView(activity);
-            browser.setBackgroundColor(0xff0b101b);
-            browser.getSettings().setJavaScriptEnabled(true);
-            browser.getSettings().setAllowContentAccess(false);
-            browser.getSettings().setAllowFileAccess(false);
-            browser.getSettings().setBlockNetworkLoads(true);
-            browser.addJavascriptInterface(new GmMailbox(activity), "GmNative");
-            browser.setWebViewClient(new WebViewClient() {
-                @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                    return !PAGE.equals(url);
-                }
-
-                @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail details) {
-                    if (browser == view) pageUnavailable(activity);
-                    return true;
-                }
-            });
-            browser.setWebChromeClient(new WebChromeClient() {
-                @Override public void onReceivedTitle(WebView view, String title) {
-                    if (title != null && title.matches("GM:(READY|TAB|SEARCH|SELECT|PAGE):[0-9]+"))
-                        Log.i(TAG, "WEB " + title);
-                }
-            });
-            panel.addView(browser, new LinearLayout.LayoutParams(-1, 0, 1));
-            browser.loadUrl(PAGE);
-        } catch (RuntimeException error) {
-            Log.e(TAG, "WEB_UNAVAILABLE", error);
-            pageUnavailable(activity);
-        }
-    }
-
-    private void pageUnavailable(Activity activity) {
-        destroyPage();
-        Log.w(TAG, "WEB_FALLBACK");
-        TextView message = new TextView(activity);
-        message.setPadding(dp(activity, 12), 0, dp(activity, 12), 0);
-        message.setTextColor(0xffeef4fa);
-        message.setText("WebView 无法打开。可收起面板并继续游戏。");
-        panel.addView(message);
-    }
-
-    private static void remove(View view) {
-        if (view != null && view.getParent() instanceof ViewGroup)
-            ((ViewGroup) view.getParent()).removeView(view);
-    }
-
-    private void destroyPage() {
-        if (browser == null) return;
-        WebView old = browser;
-        browser = null;
-        remove(old);
-        old.destroy();
-    }
-
     private void collapse(boolean showHandle, String reason) {
         if (panel == null) return;
         InputMethodManager ime = (InputMethodManager) game.getSystemService(Activity.INPUT_METHOD_SERVICE);
         if (ime != null) ime.hideSoftInputFromWindow(panel.getWindowToken(), 0);
-        destroyPage();
+        controller.destroy();
+        controller = null;
         game.getWindowManager().removeViewImmediate(panel);
         panel = null;
         panelPosition = null;

@@ -14,6 +14,8 @@ CONTENT_MANIFEST_SHA256='fe5ec9c53a45ffe65f7467c7cc5c6026b1110397d5ebd055c5ae98a
 # rows and the fixed-fire correction. Their exact generated preimages were
 # checked against the accepted overlay: the existing rows match its output.
 GENERATED_PREIMAGES={
+    # The V0.2.1 GM layer now includes native grant commands.
+    'runtime/server19_gm_overlay.py': '50e928e3170c1e181b56ecc88b449a0fb60f6838085d8bf5acf5a35c7ad1c4d2',
     'runtime/.local-baseline/server19-dev/metadata-cg-icons-corrected/_exceloutputasset/avatarsubskilldata': 'a30a6b3869f840f672e5ec1fc0846f8e186430265b39277d88def7b9e16c6f54',
     'resources/private/data/bh3-server19-metadata/_exceloutputasset/avatarsubskilldata': 'a30a6b3869f840f672e5ec1fc0846f8e186430265b39277d88def7b9e16c6f54',
     'resources/private/data/bh3-server19-baked/_baked/bakedabilitydata': 'f700a1952740dffeed45ed458a86a2e6b95102fc6427d13268d1982e2e7b89f1',

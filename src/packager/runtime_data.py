@@ -81,7 +81,7 @@ def copy_sources(output):
                     output / 'server19_virtual_friend_profiles.json')
     manifest = read_json(ROOT / 'SOURCE-MANIFEST.json')
     names = {r['path'] for r in manifest['files'] if r['role'] == 'runtime'}
-    names.update(('server19_portable.py', 'server19_build_capabilities.py',
+    names.update(('server19_portable.py', 'server19_build_capabilities.py', 'server19_save_compat.py',
                   'server19_editor_store.py', 'server19_editor_captain.py',
                   'server19_editor_inventory.py', 'server19_editor_progress.py',
                   'server19_editor_cabin.py', 'server19_editor_templates.py',
@@ -305,7 +305,8 @@ def finish(output, native, resource_manifest, archive):
         'native_capabilities': sorted(native_caps),
         'resource_capabilities': resource_capabilities(native, resource_manifest), 'records': records})
     files = [{'path': p.relative_to(output).as_posix(), 'size': p.stat().st_size, 'sha256': digest(p)}
-             for p in sorted(output.rglob('*')) if p.is_file()]
+             for p in sorted(output.rglob('*'))
+             if p.is_file() and p.name != 'portable-manifest.json' and '__pycache__' not in p.parts]
     write_json(output / 'portable-manifest.json', {'schema': 1, 'files': files,
         'contains_save': False, 'source_mode': 'original-inputs'})
     with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED, compresslevel=6) as package:

@@ -6,6 +6,7 @@ import secrets
 import time
 
 import server19_editor_captain as captain
+from server19_editor_inventory import final_equipment_form
 import server19_editor_material_presets as presets
 import server19_exboss as exboss
 import server19_gm as gameplay
@@ -18,6 +19,7 @@ import server19_supply_rotation as supply
 CATALOG = json.loads((shop.ROOT / 'gm-catalog.json').read_bytes())
 SLOTS = {row['key']: row for row in CATALOG['slots']}
 RESOURCE_KEYS = ('scoin', 'hcoin', 'stamina')
+EQUIPMENT_KINDS = ('武器', '圣痕')
 
 
 def common_materials():
@@ -39,11 +41,22 @@ def replenish(account, group_id):
     group = next((x for x in MATERIAL_PRESETS if x['id'] == group_id and x['items']), None)
     if group is None:
         raise ValueError('未知补充方案')
+    details = []
     for row in group['items']:
-        item, target = row['id'], row['num']
+        item = row['id']
+        limit = shop.MATERIALS_TABLE[item].get('quantityLimit', 0)
+        target = min(row['num'], limit) if limit > 0 else row['num']
         owned = sum(m['num'] for m in account.get('material_list', []) if m['id'] == item)
-        if owned < target:
-            grant(account, item, target - owned)
+        added = max(0, target - owned)
+        if added:
+            grant(account, item, added)
+        details.append({'id': item, 'added': added, 'quantity': owned + added,
+                        'target': target, 'limit': limit if limit > 0 else None})
+    total = sum(row['added'] for row in details)
+    count = sum(row['added'] > 0 for row in details)
+    return {'added_count': count, 'added_total': total, 'already_full': count == 0,
+            'replenish_items': details,
+            'message': f"已补足 {count} 种材料，共增加 {total} 个" if count else '所有材料均已达到补足目标'}
 
 
 def save_gameplay(path, account, request):
@@ -104,17 +117,30 @@ def replace_slot(account, key, target, expected):
         account.setdefault('gm_shelves', {})[key] = target
 
 
-def grant(account, item, quantity):
+def free_equipment_slots(account):
+    main = account['main']
+    capacity = max(main.get('equipment_size_limit', 0),
+                   progression.expected_equipment_size_limit(main.get('level', 1)))
+    return capacity - len(account.get('weapon_list', ())) - len(account.get('stigmata_list', ()))
+
+
+def grant(account, item, quantity, *, maxed=False):
+    if type(maxed) is not bool:
+        raise ValueError('满级选项无效')
     meta = CATALOG['items'].get(str(item)) if type(item) is int else None
     if not meta or not meta['available'] or type(quantity) is not int or not 1 <= quantity <= 9999:
         raise ValueError('物品或数量无效')
     kind = meta['kind']
-    if kind in ('武器', '圣痕'):
-        main = account['main']
-        capacity = max(main.get('equipment_size_limit', 0), progression.expected_equipment_size_limit(main.get('level', 1)))
-        owned = len(account.get('weapon_list', ())) + len(account.get('stigmata_list', ()))
-        if owned >= capacity or quantity != 1:
+    level = 1
+    if kind in EQUIPMENT_KINDS:
+        if free_equipment_slots(account) < 1 or quantity != 1:
             raise ValueError('每次发放一件装备，或仓库已满')
+        if maxed:
+            table = shop.WEAPONS_TABLE if kind == '武器' else shop.STIGMATAS_TABLE
+            item, level = final_equipment_form(item, table.get)
+            target = CATALOG['items'].get(str(item), {})
+            if not target.get('available') or target.get('kind') != kind:
+                raise ValueError('满进化形态暂不可发放')
     elif kind == '材料道具':
         limit = shop.MATERIALS_TABLE[item].get('quantityLimit', 0)
         count = sum(row.get('num', 0) for row in account.get('material_list', []) if row['id'] == item)
@@ -124,9 +150,25 @@ def grant(account, item, quantity):
         if quantity != 1 or shop._owns_dress(account, item):
             raise ValueError('服饰只能发放一件，或已经拥有')
     try:
-        shop._grant_item(account, item, quantity)
+        shop._grant_item(account, item, quantity, level=level)
     except ValueError as exc:
         raise ValueError('超过原生仓库限制，或此物品暂不可发放') from exc
+
+
+def grant_template(account, items, *, maxed=False):
+    """Stage one equipment per ID on a private copy before publishing the batch."""
+    if not isinstance(items, list) or not items or any(
+            type(item) is not int or CATALOG['items'].get(str(item), {}).get('kind') not in EQUIPMENT_KINDS
+            for item in items):
+        raise ValueError('模板必须包含有效装备')
+    if free_equipment_slots(account) < len(items):
+        raise ValueError('装备仓库空位不足')
+    candidate = deepcopy(account)
+    for item in items:
+        grant(candidate, item, 1, maxed=maxed)
+    for key in ('weapon_list', 'stigmata_list'):
+        if key in candidate:
+            account[key] = candidate[key]
 
 
 def dispatch(account, path, request, *, now=None):
@@ -135,10 +177,13 @@ def dispatch(account, path, request, *, now=None):
         now = int(time.time() if now is None else now)
         current = stage._read(path, account)
         before = deepcopy(current)
+        extra = {}
         if action == 'replace':
             replace_slot(current, str(request.get('slot')), str(request.get('target')), str(request.get('expected')))
         elif action == 'grant':
-            grant(current, request.get('item'), request.get('quantity'))
+            grant(current, request.get('item'), request.get('quantity'), maxed=request.get('maxed', False))
+        elif action == 'grant_template':
+            grant_template(current, request.get('items'), maxed=request.get('maxed', False))
         elif action == 'resources':
             field = request.get('field')
             if field not in RESOURCE_KEYS:
@@ -146,7 +191,7 @@ def dispatch(account, path, request, *, now=None):
             catalog = {'playerleveldata': stage._table('playerleveldata')}
             current = captain.apply(current, catalog, {'op': 'captain', field: request.get('value')})
         elif action == 'replenish':
-            replenish(current, request.get('group'))
+            extra.update(replenish(current, request.get('group')))
         elif action == 'gameplay':
             save_gameplay(path, current, request)
         elif action == 'exboss_current':
@@ -164,7 +209,6 @@ def dispatch(account, path, request, *, now=None):
             supply.switch(current, request.get('channel'), request.get('target'), request.get('expected'))
         elif action not in ('state', 'supply_state', 'supply_history'):
             raise ValueError('GM 操作不存在')
-        extra = {}
         if action in ('supply_state', 'supply_switch'):
             extra['supply'] = supply.describe(current)
         if action == 'supply_history':
@@ -183,7 +227,7 @@ def dispatch(account, path, request, *, now=None):
     packets = []
     if action == 'resources':
         packets.append(initialization.response('GetMainDataReq', current))
-    if action in ('grant', 'replenish'):
+    if action in ('grant', 'grant_template', 'replenish'):
         shop.sync_owned_dresses(current)
         packets.extend([
             ('GetAvatarDataRsp', {'retcode': 0, 'avatar_list': current.get('avatar_list', [])}),
@@ -191,7 +235,7 @@ def dispatch(account, path, request, *, now=None):
                                      'stigmata_list': current.get('stigmata_list', []),
                                      'material_list': [m for m in current.get('material_list', []) if m['num'] > 0]}),
         ])
-    if action in ('replace', 'grant'):
+    if action in ('replace', 'grant', 'grant_template'):
         packets.append(('GetShopListRsp', shop.build_shop_list_payload(current)))
     main = current['main']
     return {'ok': True, 'slots': slots, 'resources': {k: main.get(k, 0) for k in RESOURCE_KEYS},

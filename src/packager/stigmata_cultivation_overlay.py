@@ -10,7 +10,7 @@ from pathlib import Path, PurePosixPath
 
 from .core import BuildError
 
-MANIFEST_SHA256 = '5c63863edf848218e2ef10f86028dec357d6503eed68b5d087d905512eccfe9a'
+MANIFEST_SHA256 = '87c07593998a050e32146a347ae74a43819c9e18c8193511bf65b3d012a89bc7'
 
 _HASH = re.compile(r"[0-9a-f]{64}\Z")
 

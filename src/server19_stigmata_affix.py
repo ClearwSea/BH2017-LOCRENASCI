@@ -130,8 +130,11 @@ def _score(runes):
 
 def _identify(account, values):
     item = item_for(account, values)
+    identify_stigmata(item, metadata(item))
+    return {}
+
+def identify_stigmata(item, meta):
     if item.get('is_affix_identify', True): raise Rejected(3)
-    meta = metadata(item)
     if meta['canRefine'] != 1: raise Rejected(1)
     weights = meta['affixDefault']
     if len(weights) != 3 or any(type(x) is not int or x < 0 for x in weights) or not sum(weights): raise ValueError('invalid slot weights')
@@ -142,7 +145,6 @@ def _identify(account, values):
     item['slot_num'] = slot
     item['rune_list'] = draw(tree_for(meta), slot) if slot else []
     item['is_affix_identify'] = True
-    return {}
 
 def _refine(account, values):
     item = item_for(account, values)

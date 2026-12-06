@@ -93,6 +93,33 @@ final class LauncherStore {
         }
     }
 
+    /** Inspect the selected bytes without committing a pending import. */
+    byte[] selectedSaveForPrecheck() throws Exception {
+        synchronized (LOCK) { return editorSelected(); }
+    }
+
+    /** Backup a verified formal account and import receipt before migration. */
+    File backupCompat(File backupRoot, String expectedHash) throws Exception {
+        synchronized (LOCK) {
+            if (backupRoot == null) throw new IOException("备份位置不可用");
+            byte[] raw = read(account()), imported = read(receipt());
+            JSONObject saved = validateAccount(raw);
+            if (!hash(raw).equals(expectedHash) ||
+                new JSONObject(new String(imported, "UTF-8")).getLong("uid") != saved.getLong("uid"))
+                throw new IOException("存档已改变，请重新检查");
+            if (!backupRoot.isDirectory() && !backupRoot.mkdirs()) throw new IOException("无法创建备份目录");
+            String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(new java.util.Date());
+            File backup = new File(backupRoot, "compat-backup-" + stamp + "-" + UUID.randomUUID());
+            if (!backup.mkdir()) throw new IOException("无法创建兼容备份");
+            write(new File(backup, "account.json"), raw);
+            write(new File(backup, "formal-import.json"), imported);
+            if (!hash(raw).equals(hash(read(new File(backup, "account.json")))) ||
+                !hash(imported).equals(hash(read(new File(backup, "formal-import.json")))))
+                throw new IOException("备份校验失败，未启动");
+            return backup;
+        }
+    }
+
     /** The selected document may still be staged and must not be imported by the editor. */
     private byte[] editorSelected() throws Exception {
         JSONObject selected = choices(); String staged = selected.optString("save_stage");

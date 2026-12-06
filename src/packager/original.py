@@ -99,9 +99,10 @@ def build(config, reuse_data=None, resume=False):
         overlay = supplemental_root / 'fuka601/v1/fuka601-v1-content.zip'
         stage('v030-reviewed-content', lambda: v030_verified_content.apply(work, supplemental_root))
         stage('v030-native-overlay', lambda: v030_binary_overlay.apply_native(overlay, work / 'native/libil2cpp.so'))
-        from . import stigmata_cultivation_overlay
+        from . import stigmata_cultivation_overlay, save_compat_overlay
         stage('stigmata-cultivation-reviewed-overlay', lambda: stigmata_cultivation_overlay.apply(
             work, ROOT / 'release_021_data/stigmata_cultivation_v1', stigmata_cultivation_overlay.MANIFEST_SHA256))
+        stage('save-compat-runtime', lambda: save_compat_overlay.apply(work))
         stage('stigmata-battle-abilities', lambda: resources.restore_stigmata_battle_abilities(
             work / 'resources/private/data/bh3-server19-baked/_baked'))
         stage('stigmata-native-compat', lambda: stigmata_compat.apply(work))
@@ -110,6 +111,11 @@ def build(config, reuse_data=None, resume=False):
         stage('fuka-story-ai-compat', lambda: fuka_compat.apply(work / 'native/libil2cpp.so'))
         stage('six-stage-reward-tables', lambda: resources.repair_stage_tables(work))
         stage('quick-duty-client-tables', lambda: quick_duty.apply(work / 'resources'))
+        from . import everlasting_ch3_fix
+        stage('everlasting-ch3-baked-fix', lambda: everlasting_ch3_fix.apply(work))
+        stage('fuka-ai-plan-a', lambda: save_compat_overlay.apply_fuka_ai_plan_a(work))
+        from . import sakura_cycle4_branches
+        stage('sakura-cycle4-branches', lambda: sakura_cycle4_branches.apply(config['client24'], work))
         stage('resource-packs', lambda: resources.pack(work / 'resources', work / 'embedded'))
         stage('runtime-capabilities', lambda: runtime_data.finish(work / 'runtime', work / 'native/libil2cpp.so',
             work / 'embedded/client-resources.json', work / 'runtime.zip'))
@@ -121,6 +127,8 @@ def build(config, reuse_data=None, resume=False):
         from . import shop_art
         stage('shop-artwork', lambda: shop_art.prepare(config['client19'], config['client24'], work / 'unity-overrides', supplemental_root / 'images'))
         stage('v030-unity-overlay', lambda: v030_binary_overlay.apply_unity(overlay, config['client19'], work / 'unity-overrides'))
+        stage('everlasting-ch3-effect-compat', lambda: everlasting_ch3_fix.apply_unity_effects(config['client19'], work / 'unity-overrides'))
+        stage('sakura-cycle4-prop-alias', lambda: sakura_cycle4_branches.apply_unity_prop_aliases(config['client19'], work / 'unity-overrides'))
         stage('v030-audio-overlay', lambda: v030_binary_overlay.apply_audio(overlay, config['client19'], work / 'v030-audio.pck'))
         stage('apk-compose', lambda: compose(config['client19'], host, work / 'native/libil2cpp.so',
             work / 'unsigned.apk', work / 'embedded', prefab, supplemental_root / 'images/launcher/app-icon.png',

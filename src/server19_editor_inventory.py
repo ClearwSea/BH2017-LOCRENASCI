@@ -86,6 +86,54 @@ def _equipment_meta(catalog, kind, identity):
     return _meta(catalog, 'weapondata' if kind == 'weapon' else 'stigmatadata', 'ID', identity)
 
 
+def _evolution_chain(identity, lookup):
+    seen = set()
+    while identity not in seen:
+        seen.add(identity)
+        meta = lookup(identity)
+        if meta is None:
+            break
+        yield identity, meta
+        target = _int(meta.get('evoID', 0), 'equipment evolution target')
+        if not target:
+            return
+        identity = target
+    raise ValueError('Invalid equipment evolution chain')
+
+
+def final_equipment_form(identity, lookup):
+    """Resolve the last native table form of an equipment ID."""
+    *_, (identity, meta) = _evolution_chain(identity, lookup)
+    return identity, _int(meta.get('maxLv'), 'equipment max level', 1)
+
+
+def _edit_equipment(account, catalog, kind, item, operation):
+    identity = _int(operation.get('id', item['id']), 'equipment id', 1)
+    changed_form = identity != item['id']
+    if changed_form:
+        def lookup(form):
+            return _equipment_meta(catalog, kind, form)
+
+        current = dict(_evolution_chain(item['id'], lookup))
+        target = dict(_evolution_chain(identity, lookup))
+        old, new = current[item['id']], target[identity]
+        if (identity not in current and item['id'] not in target) or any(
+                old.get(field) != new.get(field) for field in ('baseType', 'setID')):
+            raise ValueError('Equipment ID is outside its evolution chain')
+        maximum = _int(new.get('maxLv'), 'equipment max level', 1)
+        level = _int(operation.get('level', item['level']), 'equipment level', 1)
+        item.update(id=identity, level=min(level, maximum), exp=0)
+    elif 'level' in operation:
+        item['level'] = operation['level']
+    for key in ('exp', 'is_protected'):
+        if key in operation:
+            item[key] = operation[key]
+    _equipment_values(catalog, kind, item)
+    if changed_form:
+        for avatar, slot in _owners(account, item['unique_id']):
+            _equip_check(account, catalog, avatar, slot, item['unique_id'])
+
+
 def _equipment_values(catalog, kind, item):
     meta = _equipment_meta(catalog, kind, item['id'])
     maximum = _int(meta.get('maxLv'), 'equipment max level', 1)
@@ -390,8 +438,17 @@ def apply(account, catalog, operation):
         for item in items:
             _material(result, catalog, _int(item.get('id'), 'material id', 1), item.get('num'), True)
     elif kind == 'equipment_add':
-        _new_equipment(result, catalog, operation.get('kind'), operation.get('id'),
-                       operation.get('level', 1), operation.get('exp', 0), operation.get('is_protected', False))
+        equipment_kind = operation.get('kind')
+        identity = _int(operation.get('id'), 'equipment id', 1)
+        maxed = operation.get('maxed', False)
+        if type(maxed) is not bool or equipment_kind not in ('weapon', 'stigmata'):
+            raise ValueError('Invalid equipment kind or evolution setting')
+        level = operation.get('level', 1)
+        if maxed:
+            identity, level = final_equipment_form(
+                identity, lambda item: _equipment_meta(catalog, equipment_kind, item))
+        _new_equipment(result, catalog, equipment_kind, identity,
+                       level, operation.get('exp', 0), operation.get('is_protected', False))
     elif kind == 'equipment_exchange':
         first_id = _int(operation.get('avatar_id_1'), 'first avatar_id', 1)
         second_id = _int(operation.get('avatar_id_2'), 'second avatar_id', 1)
@@ -427,10 +484,7 @@ def apply(account, catalog, operation):
             _editable(result, uid=uid)
             equipment_kind, item = items[uid]
             if kind == 'equipment_edit':
-                for key in ('level', 'exp', 'is_protected'):
-                    if key in operation:
-                        item[key] = operation[key]
-                _equipment_values(catalog, equipment_kind, item)
+                _edit_equipment(result, catalog, equipment_kind, item, operation)
             else:
                 owners = _owners(result, uid)
                 if len(owners) > 1:

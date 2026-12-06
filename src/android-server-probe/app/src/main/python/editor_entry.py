@@ -24,22 +24,37 @@ def _strings(value, found):
 def _view_catalog(catalog, account):
     """Send the Java screen only fields it renders; validation uses full tables."""
     fields = {
-        'avatardata': ('avatarID', 'fullName', 'unlockStar', 'avatarFragmentID', 'skillList'),
-        'avatarsubskilldata': ('skillId', 'avatarSubSkillId', 'name', 'maxLv'),
+        'avatardata': ('avatarID', 'fullName', 'unlockStar', 'avatarFragmentID', 'skillList',
+                       'weaponBaseTypeList', 'initialWeapon', 'attribute', 'classID'),
+        'avatarsubskilldata': ('skillId', 'avatarSubSkillId', 'name', 'maxLv', 'unlockLv', 'unlockStar'),
+        'avatarexdata': ('avatarIDList',),
         'dressdata': ('dressID', 'name', 'avatarIDList', 'dressType'),
-        'weapondata': ('ID', 'displayTitle', 'maxLv', 'evoID', 'evoMaterial', 'expType', 'baseType'),
-        'stigmatadata': ('ID', 'displayTitle', 'maxLv', 'evoID', 'evoMaterial', 'expType', 'baseType', 'setID'),
+        'weapondata': ('ID', 'displayTitle', 'maxLv', 'evoID', 'evoMaterial', 'expType', 'baseType',
+                       'rarity', 'maxRarity', 'cost'),
+        'stigmatadata': ('ID', 'displayTitle', 'maxLv', 'evoID', 'evoMaterial', 'expType', 'baseType',
+                         'rarity', 'maxRarity', 'cost', 'setID', 'canRefine'),
         'materialdata': ('ID', 'displayTitle', 'ItemType', 'quantityLimit'),
         'equipmentleveldata': ('level', 'Type1'),
+        'avatarleveldata': ('level', 'cost'),
         'playerleveldata': ('level', 'avatarLevelLimit'),
         'avatarfragmentdata': ('ID', 'quantityLimit'),
-        'cabintechtreedata': ('Cabin', 'X', 'Y', 'AbilityType', 'UnlockLevel', 'Argument1', 'Title'),
-        'stages': ('id', 'kind', 'difficulty', 'editor_chapter_id', 'display_name'),
+        'cabinleveldata': ('cabinType', 'level', 'playerLevelNeed'),
+        'cabinextendgradedata': ('cabinType', 'extendGrade', 'cabinLevelMax'),
+        'cabintechtreedata': ('Cabin', 'X', 'Y', 'AbilityType', 'UnlockLevel', 'Argument1', 'Title',
+                              'UnlockAvatarID', 'UnlockAvatarLevel'),
+        'stages': ('id', 'kind', 'difficulty', 'editor_chapter_id', 'display_name',
+                   'preLevelID', 'challengeList', 'unlockStarNum', 'unlockPlayerLevel',
+                   'editor_min_level', 'maxProgress'),
     }
     result = {name: [{key: row[key] for key in keys if key in row} for row in catalog[name]]
               for name, keys in fields.items()}
-    result['sakura'] = {'stories': [{'Cycle': row['Cycle'], 'StoryID': row['StoryID']}
-                                     for row in catalog['sakura']['stories']]}
+    sakura = catalog['sakura']
+    story_fields = ('Cycle', 'StoryID', 'StorySeriesStep', 'StorySeriesTitle', 'Name')
+    result['sakura'] = {'stories': [{key: row[key] for key in story_fields if key in row}
+                                     for row in sakura['stories'] if row.get('StoryType', 1) == 1]}
+    for key in ('cycle', 'second_cycle', 'third_cycle', 'fourth_cycle'):
+        if key in sakura:
+            result['sakura'][key] = {field: sakura[key][field] for field in ('cycle', 'level')}
     result['abyss_floors'] = catalog['abyss_floors']
     result['material_presets'] = catalog['material_presets']
     referenced = set()
@@ -110,7 +125,10 @@ def apply(account_json, operation_json):
     if CATALOG is None:
         raise ValueError('请先读取存档')
     account, operation = json.loads(str(account_json)), json.loads(str(operation_json))
-    name = operation.get('op')
+    name = operation.get('op', operation.get('type'))
+    if 'op' in operation and 'type' in operation and operation['op'] != operation['type']:
+        raise ValueError('Conflicting editor operation names')
+    operation['op'] = name
     if name == 'captain':
         import server19_editor_captain as captain
         result = captain.apply(account, CATALOG, operation)
@@ -126,6 +144,12 @@ def apply(account_json, operation_json):
     else:
         import server19_editor_inventory as inventory
         result = inventory.apply(account, CATALOG, operation)
+        if name == 'equipment_add' and operation.get('maxed') and operation['kind'] == 'stigmata':
+            item = result['stigmata_list'][-1]
+            if not item['is_affix_identify']:
+                from server19_stigmata_affix import identify_stigmata
+                meta = inventory._equipment_meta(CATALOG, 'stigmata', item['id'])
+                identify_stigmata(item, meta)
     return json.dumps(result, ensure_ascii=False)
 
 

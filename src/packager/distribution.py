@@ -26,6 +26,11 @@ def main_package(app, output, version, tools):
             relative = path.relative_to(app)
             if not path.is_file() or '__pycache__' in relative.parts or path.suffix in ('.pyc', '.pyo'):
                 continue
+            posix = relative.as_posix()
+            if ('.gradle' in relative.parts or '.pytest_cache' in relative.parts
+                    or posix.startswith(('src/android-server-probe/build/', 'src/android-server-probe/app/build/'))
+                    or (posix.startswith('src/tests/') and path.suffix == '.log')):
+                continue
             if any(p in ('.git', 'user-data', 'work', 'inputs', 'dist') for p in relative.parts) or path.suffix in ('.jks', '.keystore'):
                 raise ValueError('Source export contains private or generated files: ' + str(relative))
             raw = path.read_bytes()

@@ -2,7 +2,6 @@ package local.bh3.server19probe;
 
 import android.content.Context;
 import android.os.SystemClock;
-import android.webkit.JavascriptInterface;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -18,7 +17,7 @@ final class GmMailbox {
         directory = new File(context.getFilesDir(), "gm-mailbox");
     }
 
-    @JavascriptInterface public String request(String body) {
+    public String request(String body) {
         synchronized (LOCK) {
             try {
                 if (body.length() > 2048) throw new IllegalArgumentException();

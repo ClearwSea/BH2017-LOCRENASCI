@@ -133,7 +133,7 @@ def runtime_bundle(config, work):
                     output / 'server19_virtual_friend_profiles.json')
     manifest = read_json(ROOT / 'SOURCE-MANIFEST.json')
     names = {row['path'] for row in manifest['files'] if row['role'] == 'runtime'}
-    names.update(('server19_portable.py', 'server19_build_capabilities.py',
+    names.update(('server19_portable.py', 'server19_build_capabilities.py', 'server19_save_compat.py',
                   'server19_editor_store.py', 'server19_editor_captain.py',
                   'server19_editor_inventory.py', 'server19_editor_progress.py',
                   'server19_editor_cabin.py', 'server19_editor_templates.py',

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import tempfile
+from copy import deepcopy
 
 def _lock(path):
     import server19_stage as stage
@@ -38,6 +39,11 @@ def save(path, receipt_path, backup_dir, expected_hash, value):
             raise ValueError('存档在编辑期间发生变化，请重新读取')
         if value.get('schema') != 1 or value.get('uid') != previous['uid']:
             raise ValueError('不能更改存档身份或格式')
+        value = deepcopy(value)
+        compat = value.setdefault('save_compat', {})
+        if not isinstance(compat, dict):
+            raise ValueError('存档兼容元数据格式无效')
+        compat['editor_version'] = 'builtin-v0.3.1'
         raw = json.dumps(value, ensure_ascii=False, indent=2).encode('utf-8')
         _account(raw, receipt)
         if backup_dir is not None:

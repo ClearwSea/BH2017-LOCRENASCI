@@ -231,7 +231,7 @@ public class IntegratedActivity extends Activity {
         return false;
     }
     private void openEditor() {
-        if (!ready || busy || blocked || editor != null) return;
+        if (!ready || busy || blocked || editor != null || serverSettings != null) return;
         if (serverRunning()) { setStatus("请先退出游戏并从最近任务划掉，再编辑存档。"); return; }
         editor = new SaveEditorScreen(this, new EditorBackend(), () -> {
             editor = null; screen.render();
@@ -290,12 +290,16 @@ public class IntegratedActivity extends Activity {
         }
         @Override public JSONObject load(String id) throws Exception {
             requireStopped(); LauncherStore.EditorSnapshot snapshot = store.editorSnapshot(id, backupRoot());
-            sourceId = id; remember(snapshot);
-            return new JSONObject(module().callAttr("load", IntegratedActivity.this, new String(snapshot.source, "UTF-8")).toString());
+            JSONObject loaded = new JSONObject(module().callAttr("load", IntegratedActivity.this, new String(snapshot.source, "UTF-8")).toString());
+            sourceId = id; remember(snapshot); backupDone = false;
+            return loaded;
         }
         @Override public JSONObject create(long uid, String kind) throws Exception {
-            requireStopped(); sourceId = "new"; remember(store.editorSnapshot(null, backupRoot()));
-            return new JSONObject(module().callAttr("create", IntegratedActivity.this, uid, kind).toString());
+            requireStopped();
+            LauncherStore.EditorSnapshot snapshot = store.editorSnapshot(null, backupRoot());
+            JSONObject created = new JSONObject(module().callAttr("create", IntegratedActivity.this, uid, kind).toString());
+            sourceId = "new"; remember(snapshot); backupDone = false;
+            return created;
         }
         @Override public JSONObject apply(JSONObject account, JSONObject operation) throws Exception {
             requireStopped();
@@ -356,14 +360,63 @@ public class IntegratedActivity extends Activity {
             if ((store.pendingSave() || selected.optBoolean("resource_pending")) && serverRunning()) {
                 setStatus("服务端仍在运行。请退出游戏并从最近任务划掉后，再应用重选的文件。"); return;
             }
-            beginStart();
+            checkSaveBeforeStart();
         } catch (Exception error) { showFailure("无法开始", error); }
+    }
+    private void checkSaveBeforeStart() {
+        busy = true; controls();
+        new Thread(() -> {
+            try {
+                byte[] raw = store.selectedSaveForPrecheck();
+                String hash = LauncherStore.hash(raw);
+                String inspected = python().getModule("server_entry").callAttr("inspect_packaged_save",
+                    IntegratedActivity.this, new String(raw, "UTF-8")).toString();
+                JSONObject result = new JSONObject(inspected);
+                main.post(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    busy = false; controls();
+                    String status = result.optString("status");
+                    if ("ok".equals(status)) { beginStart(hash, false, false); return; }
+                    if (!"needs_migration".equals(status)) {
+                        new AlertDialog.Builder(this).setTitle("无法启动")
+                            .setMessage("存档检查失败：" + result.optString("error", "无法识别存档"))
+                            .setPositiveButton("知道了", null).show(); return;
+                    }
+                    String message = "检测到存档兼容问题：" + compatibilityItems(result.optJSONArray("issues")) +
+                        "\n启动将尝试进行无损兼容处理，但可能产生未知问题。";
+                    new AlertDialog.Builder(this).setTitle("是否继续启动？").setMessage(message)
+                        .setPositiveButton("继续启动", (d, w) -> beginStart(hash, true, false))
+                        .setNeutralButton("继续启动并备份当前存档", (d, w) -> beginStart(hash, true, true))
+                        .setNegativeButton("终止启动", null).show();
+                });
+            } catch (Exception error) {
+                main.post(() -> { busy = false; controls(); showFailure("存档检查失败", error); });
+            }
+        }, "launcher-save-precheck").start();
+    }
+    private String compatibilityItems(JSONArray issues) {
+        if (issues == null || issues.length() == 0) return "未知兼容项";
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < issues.length(); i++) {
+            if (i > 0) text.append("、");
+            String id = issues.optString(i);
+            switch (id) {
+                case "exboss-empty-v1": text.append("记忆战场记录"); break;
+                case "first-login-v1": text.append("登录状态"); break;
+                case "venture-residue-v1": text.append("远征记录"); break;
+                case "endless-missing-fields-v1": text.append("深渊记录"); break;
+                case "fragment-stacks-v1": text.append("角色碎片"); break;
+                case "climate-clock-rollback-v1": text.append("深渊时间记录"); break;
+                default: text.append(id);
+            }
+        }
+        return text.toString();
     }
     private File backupRoot() {
         File external = getExternalFilesDir(null);
         return external == null ? null : new File(external, "save-backups");
     }
-    private void beginStart() {
+    private void beginStart(String expectedHash, boolean migrate, boolean backup) {
         if (busy || blocked || isFinishing() || isDestroyed()) return;
         busy = true; starting = true; screen.begin(); controls(); screen.stage(1, "启动条件已检查，正在准备离线资源。");
         android.util.Log.i("Server19Launcher", "Start button accepted");
@@ -402,9 +455,16 @@ public class IntegratedActivity extends Activity {
                 store.resourcePrepared(remembered == null ? "" : remembered.toString());
                 main.post(() -> screen.stage(3, "离线资源已准备。"));
                 if (store.pendingSave() && serverRunning()) throw new IOException("服务端仍在运行，未替换存档");
+                if (!LauncherStore.hash(store.selectedSaveForPrecheck()).equals(expectedHash))
+                    throw new IOException("存档已改变，请重新检查");
                 DamageMode.apply(this, selected.optBoolean("damage_boost", true) ? 20 : 1);
                 boolean importing = store.pendingSave();
                 store.commitPendingSave(false, backupRoot());
+                if (migrate) {
+                    if (backup) store.backupCompat(backupRoot(), expectedHash);
+                    python().getModule("server_entry").callAttr("migrate_formal_save",
+                        getFilesDir().getAbsolutePath(), expectedHash);
+                }
                 main.post(() -> screen.stage(4, importing ? "已导入所选存档。" : "沿用当前存档。"));
                 prepared = true;
             } catch (EmbeddedResources.VideoRequired missing) {
@@ -459,7 +519,7 @@ public class IntegratedActivity extends Activity {
             }
             Intent game = new Intent();
             game.setClassName(getPackageName(), "com.miHoYo.overridenativeactivity.OverrideNativeActivity");
-            try { startActivity(game); screen.stage(6, "已交由系统启动游戏。"); leaving = true; finish(); }
+            try { startActivity(game); screen.stage(6, "已交由系统启动游戏（游客或任意账号密码均可登录）。"); Toast.makeText(this, "纯离线版本：进游戏后选游客入口或任意账号密码均可直接登录", Toast.LENGTH_LONG).show(); leaving = true; finish(); }
             catch (ActivityNotFoundException error) { busy = false; starting = false; showFailure("无法打开游戏", error); }
         }
         return true;

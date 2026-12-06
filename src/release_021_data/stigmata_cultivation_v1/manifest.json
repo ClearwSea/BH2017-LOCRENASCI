@@ -29,12 +29,12 @@
       "path": "runtime/server19_gm_overlay.py",
       "before": "96892883a80fc5dc33621d55c07f158b3067f4c3411794ac83a04266d2fc0998",
       "before_size": 10423,
-      "after": "f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
-      "size": 10724,
-      "payload": "payload/f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
+      "after": "5b1d1eaf2dd8384f61d60a77089c237f0e82158b8449323ad9b45be46ae71b0f",
+      "size": 13009,
+      "payload": "payload/5b1d1eaf2dd8384f61d60a77089c237f0e82158b8449323ad9b45be46ae71b0f",
       "before_sha256": "96892883a80fc5dc33621d55c07f158b3067f4c3411794ac83a04266d2fc0998",
-      "after_sha256": "f31bba8880134d6f2f80f611698ca23b390656df587583e2c234bfb40539bbb1",
-      "after_size": 10724
+      "after_sha256": "5b1d1eaf2dd8384f61d60a77089c237f0e82158b8449323ad9b45be46ae71b0f",
+      "after_size": 13009
     },
     {
       "path": "runtime/server19_shop_config.json",

@@ -50,6 +50,36 @@ class InventoryEditorTest(unittest.TestCase):
         changed = editor.apply(changed, self.tables, {'type': 'equipment_delete', 'unique_id': 1, 'replacement_uid': 3})
         self.assertEqual(changed['avatar_list'][0]['weapon_unique_id'], 3)
 
+    def test_maxed_add_follows_all_forms_and_uses_final_cap(self):
+        root = self.tables['weapondata'][0]
+        root.update(evoID=502, maxLv=5)
+        self.tables['weapondata'].extend((dict(root, ID=502, evoID=503, maxLv=8),
+                                          dict(root, ID=503, evoID=0, maxLv=10)))
+        operation = {'op': 'equipment_add', 'kind': 'weapon', 'id': 501}
+        for settings, expected in (({}, (501, 1)), ({'maxed': True}, (503, 10)),
+                                   ({'maxed': True, 'level': 3}, (503, 10))):
+            changed = editor.apply(self.account, self.tables, dict(operation, **settings))
+            item = changed['weapon_list'][-1]
+            self.assertEqual((item['id'], item['level']), expected)
+        self.assertEqual(len(self.account['weapon_list']), 2)
+
+    def test_edit_equipped_form_clamps_level_and_rejects_unrelated_item(self):
+        root = self.tables['weapondata'][0]
+        root.update(evoID=502, maxLv=5)
+        self.tables['weapondata'].extend((dict(root, ID=502, evoID=0, maxLv=10),
+                                          dict(root, ID=503, evoID=0)))
+        self.account['weapon_list'][0].update(id=502, level=10, exp=60)
+        operation = {'op': 'equipment_edit', 'unique_id': 1, 'id': 501, 'level': 9}
+        changed = editor.apply(self.account, self.tables, operation)
+        item = changed['weapon_list'][0]
+        self.assertEqual((item['unique_id'], item['id'], item['level'], item['exp']), (1, 501, 5, 0))
+        self.assertEqual(changed['avatar_list'][0]['weapon_unique_id'], 1)
+        upgraded = editor.apply(changed, self.tables, dict(operation, id=502))
+        self.assertEqual(upgraded['weapon_list'][0]['level'], 9)
+        with self.assertRaisesRegex(ValueError, 'outside its evolution chain'):
+            editor.apply(self.account, self.tables, dict(operation, id=503))
+        self.assertEqual(self.account['weapon_list'][0]['id'], 502)
+
     def test_costume_ownership_and_fallback(self):
         account = editor.apply(self.account, self.tables, {'type': 'costume_all', 'owned': True})
         account = editor.apply(account, self.tables, {'type': 'costume', 'avatar_id': 101, 'equip': 901})

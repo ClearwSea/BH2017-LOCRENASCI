@@ -365,6 +365,21 @@ public final class LauncherStoreCheck {
     }
     public static void main(String[] args) throws Exception {
         File base = new File(args[0]); if (!base.mkdir()) throw new IOException("fresh output required");
+        File precheckRoot = new File(base, "precheck"); precheckRoot.mkdir();
+        LauncherStore precheckStore = new LauncherStore(precheckRoot);
+        installOld(precheckRoot);
+        precheckStore.stageSave(account(2), "pending.json", "chosen");
+        check(Arrays.equals(precheckStore.selectedSaveForPrecheck(), account(2)), "precheck did not inspect selected save");
+        check(uid(precheckStore.account()) == 1 && precheckStore.pendingSave(), "precheck committed selection");
+        File backups = new File(base, "compat-backups");
+        byte[] oldAccount = LauncherStore.read(precheckStore.account());
+        byte[] oldReceipt = LauncherStore.read(new File(precheckRoot, "formal-import.json"));
+        File backup = precheckStore.backupCompat(backups, LauncherStore.hash(oldAccount));
+        check(Arrays.equals(oldAccount, LauncherStore.read(new File(backup, "account.json"))), "compat account backup mismatch");
+        check(Arrays.equals(oldReceipt, LauncherStore.read(new File(backup, "formal-import.json"))), "compat receipt backup mismatch");
+        boolean staleRejected = false;
+        try { precheckStore.backupCompat(backups, "stale"); } catch (IOException expected) { staleRejected = true; }
+        check(staleRejected && Arrays.equals(oldAccount, LauncherStore.read(precheckStore.account())), "stale precheck accepted");
         checkAutomaticRotation(base);
         checkEditorSourcesAndHistory(base);
         checkSessionBackupPolicy(base);

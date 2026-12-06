@@ -122,7 +122,7 @@ UPDATE_CONTENT_V030R1 = (
 
 
 UPDATE_CONTENT_V031 = (
-    '<color=#FF4040FF>当前版本为V0.3.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '<color=#FF4040FF>该公告面向V0.3.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
     '\n'
     '<color=#00C3FFFF>本次修复与改进</color>\n'
     '1. <b>新增圣痕词缀培养系统</b>。开放圣痕词缀鉴定、词缀重构（含 0→1 开槽与双词缀重随）、词缀数值强化与分解返还，并尝试补全 25 条词缀战斗能力及部分圣痕装备技能的 1.9 兼容；配套培养材料可通过商店、GM 菜单及存档编辑器获取。\n'
@@ -130,6 +130,29 @@ UPDATE_CONTENT_V031 = (
     '3. <b>尝试修复「女武神·迅羽」剧情关切人异常与进图崩溃</b>。修复符华在含开场剧情关卡中切出后台瞬间出现在场外卡死的问题；修复助战/AI 控制器初始化迅羽时因缺失行为树资产导致的进图空指针崩溃。\n'
     '4. <b>修复存档编辑器主线难度解锁</b>。修复内置与独立存档编辑器使用「满级模板 / 全难度满星」时未同步前置主线任务链，导致困难与噩梦难度主线未解锁的问题。\n'
     '5. <b>尝试修复部分圣痕字段导致游戏进关卡死问题</b>。尝试兼容性修复阿提拉、时雨绮罗、里纳尔多、呼邪、查理曼、罗兰等圣痕装配导致进关卡死的问题（含圣痕减伤与伤害上限兼容）。\n'
+    '\n'
+    '<color=#00C3FFFF>更新提示</color>\n'
+    '请导入新版构建主包并沿用 V0.3.0-r1 配套补充资源包重新构建 APK；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
+    '\n'
+    '<color=#00C3FFFF>问题反馈</color>\n'
+    '如遇异常，请提交issue，并尽可能提供游戏包版本、手机型号、操作步骤、使用角色及报错截图；涉及存档的问题，请同时保留并上传出错时的存档，方便复现与排查，感谢。\n'
+    '\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
+
+
+UPDATE_CONTENT_V032 = (
+    '<color=#FF4040FF>当前版本为V0.3.2</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '\n'
+    '<color=#00C3FFFF>本次修复与改进</color>\n'
+    '1.\u00a0<color=#FF4040FF>重构</color> <b>全新原生启动页</b>，精简首屏并优化资源包与存档导入流程，支持直接从存档弹窗新建或读取已有存档。\n'
+    '2.\u00a0<color=#00C3FFFF>重构</color> <b>存档编辑器</b>，优化性能表现，修正满级体验存档的问题\n'
+    '3.\u00a0<color=#00C3FFFF>重构</color> <b>GM 控制台</b>，优化物品/套装发放，改善界面表现\n'
+    '4.\u00a0<color=#FF4040FF>兼容开放</color> 樱色轮回第 4 轮回附属支线，补全支线剧情与 7 项分支奖励，修复相关 NPC 对话及场景切换兼容。\n'
+    '5.\u00a0<color=#FF4040FF>兼容修复</color> 永世回忆第 3 章关卡配置、过场及结算异常；\n'
+    '6.\u00a0<color=#FF4040FF>兼容修复</color> 布洛妮娅山吹护盾、部分角色蓄力及服装技能特效依赖，避免进图报错或卡死。\n'
+    '7.\u00a0<color=#FF4040FF>兼容修复</color> 女武神·迅羽 AI 行动与助战异常，优化历史旧版存档的兼容性问题，程序将自动尝试无损迁移（<color=#FF4040FF>迅羽当前仍仅适配初始拳套，请勿强行装配其他拳套武器，可能造成未知问题</color>）。\n'
     '\n'
     '<color=#00C3FFFF>更新提示</color>\n'
     '请导入新版构建主包并沿用 V0.3.0-r1 配套补充资源包重新构建 APK；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
@@ -257,6 +280,12 @@ def response(name, account, values=None, *, account_path=None):
         title_button="更新公告V0.3.1", title="", event_date_str="", content=UPDATE_CONTENT_V031,
         banner_path="Server19/Announcement/Update", mark=0,
         begin_time=1767225600, end_time=2145916800, update_time=1796083200,
+    ) for show_type in (0, 1)]
+    announcements += [dict(
+        id=201871 + show_type, type=show_type, weight=109,
+        title_button="更新公告V0.3.2", title="", event_date_str="", content=UPDATE_CONTENT_V032,
+        banner_path="Server19/Announcement/Update", mark=0,
+        begin_time=1767225600, end_time=2145916800, update_time=1796601600,
     ) for show_type in (0, 1)]
     bulletins = announcements + [banner_standard, banner_ziyuan]
     whole = int((values or {}).get("type", 1)) in (0, 1)
