@@ -14,13 +14,25 @@
   </p>
 
   <p>
-    <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI/releases">📥 下载最新版</a> ·
+    <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI/releases">📥 下载构建主包</a> ·
+    <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder/releases">🧱 下载通用底座</a> ·
     <a href="#-选择使用方式">🚀 快速上手</a> ·
     <a href="#-windows-构建器首次使用与更新">🧱 Windows 构建器</a> ·
     <a href="#-详细参考源码导航与实测列表">📖 文档与源码</a> ·
-    <a href="docs/agent-guide.md">🤖 Agent 协作</a> ·
+    <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.md">🤖 Agent 协作</a> ·
     <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI">⭐ 点亮小星星</a>
   </p>
+  <table>
+    <tr><th colspan="4" align="center">BH-TIMEMACHINE</th></tr>
+    <tr><td colspan="4" align="center"><b>通用打包器</b>：<a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder">BH-LOCRENASCI-Builder</a></td></tr>
+    <tr><th align="center">2016</th><th align="center">2017</th><th align="center">2018</th><th align="center">2019</th></tr>
+    <tr>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2016-LOCRENASCI">BH2016-LOCRENASCI</a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2017-LOCRENASCI"><b>BH2017-LOCRENASCI</b></a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2018-LOCRENASCI">BH2018-LOCRENASCI</a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2019-LOCRENASCI">BH2019-LOCRENASCI</a></td>
+    </tr>
+  </table>
 </div>
 
 ---
@@ -34,7 +46,7 @@
 > [!NOTE]
 > - 本项目主要采用 **VIBECODING** 方式开发。代码可能存在问题，敬请谅解；欢迎开发者阅读、验证和改进。
 > - 仓库内项目不代表最新开发进度；开发者可在此基础上自行扩展与分支。
-> - **AI / LLM / Agent 入口**：如果你是 AI/LLM/Agent，请先阅读 [Agent 使用说明：构建与游玩](docs/agent-guide.md)（[English](docs/agent-guide.en.md)），按基础包与构建主包分离的流程协助用户准备材料、构建、安装和游玩。
+> - **AI / LLM / Agent 入口**：如果你是 AI/LLM/Agent，请先阅读 [通用 Agent 使用说明：构建与游玩](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.md)（[English](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.en.md)；2017 专属输入速查见 [docs/agent-guide.md](docs/agent-guide.md)），按基础包与构建主包分离的流程协助用户准备材料、构建、安装和游玩。
 
 ## ✨ 核心能力
 
@@ -77,14 +89,14 @@
 
 | 文件 | 用途 | 更新方式 |
 | --- | --- | --- |
-| `BH2017-LOCRENASCI-Builder-Base-Windows-x64.zip` | **基础包**：导入入口、Python、Android 工具链、音视频工具及配套第三方资料 | 首次下载；工具链或基础入口变化时按 Release 更新 |
+| [`BH-LOCRENASCI-Builder-Base-Windows-x64.zip`](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/releases)（已迁移至通用底座总仓） | **基础包**：导入入口、Python、Android 工具链、音视频工具及配套第三方资料 | 首次下载；工具链或基础入口变化时按 Release 更新 |
 | `BH2017-LOCRENASCI-Builder-Main-v<版本>.zip` | **主包**：当前版本完整项目程序、构建界面、服务端、规则和补丁源码 | 下载所需版本并通过基础包导入，可跨主包版本更新 |
 | `BH2017-LOCRENASCI-Supplements-v<版本>.zip` | **补充资源**：构建前使用的补充图片、旧 CG 及兼容/二进制叠加补丁 | 按 Release 指定版本选择；当主包更新叠加补丁时需同步更换对应版本的补充包（格式见 [补充资源格式](assets/README.md)） |
 | `client-videos.zip` | **手机视频包**：构建后生成 | 与生成的 APK 配套，在手机启动页选择 |
 
 - **首次使用**：将基础包解压到 C 盘较短的路径（如 `C:\BH3Builder`，路径过深可能导致 Android 工具无法启动）→ 运行 `构建器.exe` → 点击「导入构建主包」选择主包 ZIP（无需手动覆盖程序目录）→ 点击「打开构建界面」→ 选择输入材料并构建。
 - **后续更新与回退**：保留基础包，导入新版主包。构建器会检查文件完整性和工具链兼容性；提示不匹配时，按该版 Release 更新基础包。可通过「恢复上一版」切回前一主包。签名密钥、路径设置和日志保存在 `user-data/`，主包切换保留这些数据。
-- **从旧版整包迁移（例如 V0.1.6）**：先准备新基础包，保留原 `user-data/`，将其复制到新基础包根目录，核对工具和输出路径后导入主包。尤其要保留 `user-data/keys` 中的原签名密钥。
+- **从旧版整包迁移（例如 V0.1.6 / 旧 V0.1.7 底座）**：先准备新基础包，保留原 `user-data/`，将其复制到新基础包根目录，核对工具和输出路径后导入主包。尤其要保留 `user-data/keys` 中的原签名密钥。
 
 ## 📦 准备材料与生成运行
 

@@ -14,13 +14,25 @@
   </p>
 
   <p>
-    <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI/releases">📥 Latest Release</a> ·
+    <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI/releases">📥 Download Main Package</a> ·
+    <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder/releases">🧱 Download Universal Base</a> ·
     <a href="#-choose-how-to-use-it">🚀 Quick Start</a> ·
     <a href="#-windows-builder-first-use-and-updates">🧱 Windows Builder</a> ·
     <a href="#-source-map-tested-devices--references">📖 Docs &amp; Source</a> ·
-    <a href="docs/agent-guide.en.md">🤖 Agent Guide</a> ·
+    <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.en.md">🤖 Agent Guide</a> ·
     <a href="https://github.com/ClearwSea/BH2017-LOCRENASCI">⭐ Star on GitHub</a>
   </p>
+  <table>
+    <tr><th colspan="4" align="center">BH-TIMEMACHINE</th></tr>
+    <tr><td colspan="4" align="center"><b>Universal Builder</b>: <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder">BH-LOCRENASCI-Builder</a></td></tr>
+    <tr><th align="center">2016</th><th align="center">2017</th><th align="center">2018</th><th align="center">2019</th></tr>
+    <tr>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2016-LOCRENASCI">BH2016-LOCRENASCI</a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2017-LOCRENASCI"><b>BH2017-LOCRENASCI</b></a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2018-LOCRENASCI">BH2018-LOCRENASCI</a></td>
+      <td align="center"><a href="https://github.com/ClearwSea/BH2019-LOCRENASCI">BH2019-LOCRENASCI</a></td>
+    </tr>
+  </table>
 </div>
 
 ---
@@ -34,7 +46,7 @@ You can study and modify this code directly, hand the repository to an Agent for
 > [!NOTE]
 > - This project was developed mainly by **VIBECODING**. The code may contain problems; please bear with them. Developers are welcome to read, verify, and improve it.
 > - The project in this repository does not represent the latest development progress; developers can extend it and create their own branches from this base.
-> - **AI / LLM / Agent Entry**: First read the [Agent guide: building and playing](docs/agent-guide.en.md) ([中文](docs/agent-guide.md)). Follow the separate base/main-package workflow to help users prepare inputs, build, install, and play. (The Agent guide is available in Chinese and English; other linked documents may be in Chinese.)
+> - **AI / LLM / Agent Entry**: First read the [Universal Agent Guide: Building and Playing](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.en.md) ([中文](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.md); 2017-specific inputs in [docs/agent-guide.en.md](docs/agent-guide.en.md)). Follow the separate base/main-package workflow to help users prepare inputs, build, install, and play. (The Agent guide is available in Chinese and English; other linked documents may be in Chinese.)
 
 ## ✨ Core Features
 
@@ -77,7 +89,7 @@ Builder packages, supplemental inputs, and generated game files serve different 
 
 | File | Purpose | Update policy |
 | --- | --- | --- |
-| `BH2017-LOCRENASCI-Builder-Base-Windows-x64.zip` | **Base**: import launcher, Python, Android toolchain, audio/video tools, and companion third-party materials | Download initially; update when required by a toolchain or launcher change |
+| [`BH-LOCRENASCI-Builder-Base-Windows-x64.zip`](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/releases) (migrated to the universal builder repo) | **Base**: import launcher, Python, Android toolchain, audio/video tools, and companion third-party materials | Download initially; update when required by a toolchain or launcher change |
 | `BH2017-LOCRENASCI-Builder-Main-v<version>.zip` | **Main**: the release's complete project program, build UI, server, rules, and patch sources | Download the desired release and import it; intermediate main-package versions are unnecessary |
 | `BH2017-LOCRENASCI-Supplements-v<version>.zip` | **Supplements**: images, older CGs, and reviewed content/binary overlays supplied as build inputs | Use the version specified in the release; update the supplements pack together whenever the main package updates its overlays (layout in [assets/README.md](assets/README.md)) |
 | `client-videos.zip` | **Phone video pack**: produced by a build | Pair it with the generated APK and select it on the phone's startup screen |
